@@ -1,0 +1,11 @@
+{
+  "name": "unikit",
+  "private": true,
+  "description": "UniKit academic store — HTML, CSS, JS, Bootstrap 5.3",
+  "scripts": {
+    "lint": "stylelint \"css/**/*.css\""
+  },
+  "devDependencies": {
+    "stylelint": "^16.0.0"
+  }
+}
