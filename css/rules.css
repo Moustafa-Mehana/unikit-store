@@ -1,0 +1,151 @@
+/* =====================================================================
+   UniKit — rules.css
+   The ONLY place where colors and sizes are written.
+   Everyone writes their own CSS, but every value comes from here:
+
+       color: var(--navy);   padding: var(--s-16);   border-radius: var(--r-10);
+
+   Never write #hex, rgba() or px in your own files.
+   Need a value that isn't here? Ask Person 1. Don't add it yourself.
+   Owner: Person 1
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+
+  /* ---------- Colors ---------- */
+  --navy:        #13284F;   /* main color: header, footer, main buttons, links */
+  --ink:         #0F1B33;   /* darkest: compare bar, "Year" badge, button hover */
+  --yellow:      #F2B53A;   /* highlight: ONE yellow button per section, stars */
+  --yellow-dark: #E5A82E;   /* yellow button hover */
+
+  --text:        #0F1B33;   /* normal text */
+  --gray:        #5B6475;   /* secondary text */
+  --light-gray:  #A9ADB5;   /* placeholder, disabled */
+
+  --bg:          #F5F6F8;   /* page background */
+  --white:       #FFFFFF;   /* cards, inputs */
+  --soft:        #E9EDF5;   /* chips, icon tiles, light boxes */
+  --line:        #E3E6EC;   /* borders, dividers */
+
+  --green: #157F3D;  --green-bg: #E5F5EA;   /* In stock, Delivered */
+  --amber: #8A5A00;  --amber-bg: #FDF3DC;   /* Low stock, On the way */
+  --red:   #B42318;  --red-bg:   #FDECEC;   /* Out of stock, errors, Cancelled */
+
+  /* on a navy background */
+  --navy-text:  rgba(255,255,255,.82);   /* links */
+  --navy-muted: rgba(255,255,255,.60);   /* small text */
+  --navy-tile:  rgba(255,255,255,.08);   /* boxes */
+  --navy-line:  rgba(255,255,255,.12);   /* borders */
+
+  --glass:    rgba(255,255,255,.92);     /* button on top of a photo */
+  --backdrop: rgba(14,16,19,.45);        /* behind a popup */
+
+
+  /* ---------- Fonts ---------- */
+  --font-title: 'Bricolage Grotesque', system-ui, sans-serif;   /* titles 20px and bigger */
+  --font-text:  'Inter', system-ui, sans-serif;                 /* everything else */
+
+
+  /* ---------- Font size (number = px) ---------- */
+  --fs-11: 11px;   /* counter */
+  --fs-12: 12px;   /* badge, caption */
+  --fs-13: 13px;   /* small text, meta */
+  --fs-14: 14px;   /* buttons, inputs, links */
+  --fs-15: 15px;   /* paragraph (default) */
+  --fs-17: 17px;   /* price */
+  --fs-20: 20px;   /* small title */
+  --fs-22: 22px;   /* card title */
+  --fs-28: 28px;   /* section title, big price */
+  --fs-34: 34px;   /* big number */
+  --fs-40: 40px;   /* page title */
+  --fs-display: clamp(40px, 5vw, 60px);   /* faculty hero title */
+  --fs-hero:    clamp(44px, 6vw, 76px);   /* home hero title */
+
+  --tight:   -0.03em;    /* titles */
+  --tighter: -0.035em;   /* page title, hero */
+  --wide:     0.06em;    /* UPPERCASE labels */
+
+
+  /* ---------- Spacing: padding, margin, gap (number = px) ---------- */
+  --s-2: 2px;   --s-4: 4px;   --s-6: 6px;   --s-8: 8px;
+  --s-10: 10px; --s-12: 12px; --s-14: 14px; --s-16: 16px;
+  --s-20: 20px; --s-24: 24px; --s-28: 28px; --s-32: 32px;
+  --s-40: 40px; --s-48: 48px; --s-64: 64px; --s-72: 72px; --s-96: 96px;
+
+
+  /* ---------- Radius (number = px) ---------- */
+  --r-8:  8px;    /* badge, chip */
+  --r-10: 10px;   /* button, input */
+  --r-12: 12px;   /* large button, search, icon tile */
+  --r-16: 16px;   /* card */
+  --r-20: 20px;   /* big panel, hero */
+  --r-pill: 999px;
+  --r-circle: 50%;
+
+
+  /* ---------- Heights (number = px) ---------- */
+  --h-18: 18px;   /* cart counter */
+  --h-26: 26px;   /* badge */
+  --h-36: 36px;   /* small button */
+  --h-40: 40px;   /* button */
+  --h-44: 44px;   /* input, select */
+  --h-46: 46px;   /* large button */
+  --h-54: 54px;   /* hero button */
+
+  --icon-14: 14px; --icon-16: 16px; --icon-18: 18px; --icon-20: 20px;
+
+
+  /* ---------- Borders & shadows ---------- */
+  --border:          1px solid var(--line);     /* normal border */
+  --border-thick:    1.5px solid var(--line);   /* option card */
+  --border-selected: 1.5px solid var(--navy);   /* selected option, active thumbnail */
+  --border-navy:     1px solid var(--navy-line);/* inside a navy section */
+
+  --shadow:    0 12px 30px rgba(5,14,33,.28);   /* dropdown, popup, floating bar. NOT cards */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.12);       /* active tab */
+  --focus:     0 0 0 1px var(--navy);           /* input in focus (box-shadow) */
+
+
+  /* ---------- Layout ---------- */
+  --page-width:  1280px;   /* max width of the content */
+  --page-side:   40px;     /* left/right padding of the page (mobile: 16px) */
+  --header-h:    76px;
+  --sidebar-w:   250px;    /* filters, account menu, faculty menu */
+  --section-gap: 72px;     /* space between page sections (mobile: 48px) */
+
+
+  /* ---------- Fixed sizes of some parts ---------- */
+  --dot:           7px;     /* stock dot */
+  --thumb-sm:      56px;    /* small photo: checkout order line, compare head */
+  --gallery-h:     520px;   /* product page big photo, max height */
+  --spec-label-w:  180px;   /* label column: product specs, compare table */
+  --brand-panel-h: 820px;   /* login brand panel, min height */
+  --collage-w: 380px;  --collage-h: 260px;          /* faculty hero photos box */
+  --collage-big: 210px;                             /* big photo */
+  --collage-small: 130px;  --collage-small-h: 114px;/* 2 small photos */
+  --collage-x: 230px;  --collage-y: 146px;          /* where the small photos sit */
+}
+
+/* Screen sizes — same as Bootstrap. Copy these into your file:
+     @media (max-width: 767.98px) { mobile }
+     @media (max-width: 991.98px) { mobile + tablet }                    */
+
+
+/* ---------------------------------------------------------------------
+   Don't touch: makes Bootstrap's own text and colors use the values above
+   (so the grid, modal, dropdown … don't look like default Bootstrap).
+   --------------------------------------------------------------------- */
+:root {
+  --bs-body-font-family: var(--font-text);
+  --bs-body-font-size: 15px;
+  --bs-body-color: #0F1B33;  --bs-body-bg: #F5F6F8;
+  --bs-border-color: #E3E6EC;
+  --bs-link-color: #13284F;  --bs-link-color-rgb: 19,40,79;
+  --bs-primary: #13284F;     --bs-primary-rgb: 19,40,79;
+  --bs-warning: #F2B53A;     --bs-warning-rgb: 242,181,58;
+  --bs-success: #157F3D;     --bs-success-rgb: 21,127,61;
+  --bs-danger:  #B42318;     --bs-danger-rgb: 180,35,24;
+  --bs-border-radius: 10px;  --bs-border-radius-lg: 12px;
+}
