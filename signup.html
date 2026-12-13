@@ -1,6 +1,131 @@
 <!--
   Sign up
   Owner: Person 2
-  Parts: Step 1 account · Step 2 academic profile (university, faculty, department, year)
+  Parts: Step 1 account · Step 2 academic profile (university, faculty, department)
   Its JavaScript: js/pages/signup.js
 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up · UniKit</title>
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body class="acc-page">
+
+  <header class="acc-topbar">
+    <div class="acc-topbar__inner">
+      <a href="index.html" class="acc-logo">
+        <span class="acc-logo__mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </span>
+        UniKit
+      </a>
+
+      <ol class="acc-steps" id="steps" aria-label="Sign up steps">
+        <li data-step="1"><span class="acc-steps__num">1</span><span class="acc-steps__text">Account</span></li>
+        <li data-step="2"><span class="acc-steps__num">2</span><span class="acc-steps__text">Academic profile</span></li>
+        <li data-step="3"><span class="acc-steps__num">3</span><span class="acc-steps__text">Done</span></li>
+      </ol>
+
+      <a href="index.html" class="acc-topbar__skip" id="skip-link" hidden>Skip for now</a>
+    </div>
+  </header>
+
+  <!-- Step 1 · Account -->
+  <main class="acc-signup acc-signup--narrow" id="step-1">
+    <h1 class="acc-title acc-title--page">Create your account</h1>
+    <p class="acc-sub mb-4">One account for every faculty. It takes a minute.</p>
+
+    <div class="acc-card">
+      <div class="acc-alert acc-alert--error" id="account-alert" role="alert" hidden></div>
+
+      <form id="account-form" novalidate>
+        <div class="acc-field" data-field="name">
+          <label class="acc-label" for="name">Full name</label>
+          <input class="acc-input" type="text" id="name" name="name" autocomplete="name" required>
+          <div class="acc-error"></div>
+        </div>
+
+        <div class="acc-field" data-field="email">
+          <label class="acc-label" for="email">University email</label>
+          <input class="acc-input" type="email" id="email" name="email" placeholder="name@university.edu.eg" autocomplete="email" required>
+          <div class="acc-error"></div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="acc-field" data-field="password">
+              <label class="acc-label" for="password">Password</label>
+              <input class="acc-input" type="password" id="password" name="password" autocomplete="new-password" required>
+              <div class="acc-error"></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="acc-field" data-field="confirm">
+              <label class="acc-label" for="confirm">Confirm password</label>
+              <input class="acc-input" type="password" id="confirm" name="confirm" autocomplete="new-password" required>
+              <div class="acc-error"></div>
+            </div>
+          </div>
+        </div>
+        <p class="acc-muted mt-n2 mb-3">At least 8 characters.</p>
+
+        <div class="acc-field" data-field="terms">
+          <label class="acc-check">
+            <input type="checkbox" id="terms" name="terms"> I agree to the terms &amp; privacy
+          </label>
+          <div class="acc-error"></div>
+        </div>
+
+        <button type="submit" class="acc-btn acc-btn--primary acc-btn--lg acc-btn--block">Continue</button>
+      </form>
+    </div>
+
+    <p class="acc-login__foot">Already have an account? <a href="login.html" class="acc-link" id="login-link">Log in</a></p>
+  </main>
+
+  <!-- Step 2 · Academic profile -->
+  <main class="acc-signup" id="step-2" hidden>
+    <h1 class="acc-title acc-title--page">Set up your academic profile</h1>
+    <p class="acc-sub mb-4">We use it to show the products your courses actually need. You can change it any time.</p>
+
+    <form id="profile-form" novalidate>
+      <div class="acc-card">
+        <div class="acc-section">
+          <p class="acc-section__label">01 · University</p>
+          <select class="acc-select form-select" id="university" name="university" aria-label="University">
+            <option value="">Choose your university</option>
+          </select>
+        </div>
+
+        <fieldset class="acc-section">
+          <legend class="acc-section__label">02 · Faculty</legend>
+          <div class="acc-chips" id="faculty-chips"></div>
+        </fieldset>
+
+        <fieldset class="acc-section">
+          <legend class="acc-section__label">03 · Department</legend>
+          <div class="acc-chips" id="department-chips">
+            <span class="acc-muted">Pick your faculty first.</span>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="acc-kitbar">
+        <span id="kit-summary">Pick your university, faculty and department.</span>
+        <button type="submit" class="acc-btn acc-btn--primary acc-btn--lg" id="show-products" disabled>Show my products</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap.js"></script>
+
+  <!-- This page's file. It imports what it needs from js/shared/ -->
+  <script type="module" src="js/pages/signup.js"></script>
+</body>
+</html>

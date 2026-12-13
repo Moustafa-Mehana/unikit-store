@@ -4,3 +4,95 @@
   Parts: Email + password form · link to sign up
   Its JavaScript: js/pages/login.js
 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in · UniKit</title>
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body class="acc-page">
+
+  <main class="acc-login container-fluid">
+    <div class="row g-4 align-items-stretch">
+
+      <!-- Brand panel -->
+      <div class="col-lg-6">
+        <section class="acc-brand" aria-label="About UniKit">
+          <a href="index.html" class="acc-logo">
+            <span class="acc-logo__mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            UniKit
+          </a>
+
+          <div>
+            <div class="acc-brand__number" id="product-count">630</div>
+            <h1 class="acc-brand__title">7 faculties.<br>One checkout.</h1>
+            <p class="acc-brand__text">Tools, books and lab supplies sorted by your faculty<br class="d-none d-xl-inline"> and department.</p>
+
+            <div class="acc-brand__tiles">
+              <div class="acc-brand__tile"><img src="asset/Faculty.product/CS/Kits - SparkFun Electronics/imgi_114_23551-Raspberry-Pi-5-8G-feature_2.jpg" alt="Raspberry Pi board"></div>
+              <div class="acc-brand__tile"><img src="asset/Faculty.product/engineer/Test &amp; Measurement _ RS/imgi_10_F7769775-01.jpg" alt="Test and measurement tool"></div>
+              <div class="acc-brand__tile"><img src="asset/Faculty.product/pharmacy/Bottles, Jars and Jugs _ Fisher Scientific/imgi_14_20-1890913-3653948-FAM-00.jpg-250.jpg" alt="Lab bottles"></div>
+              <div class="acc-brand__tile"><img src="asset/Faculty.product/Applied Arts/Pro Arte Brushes _ Jackson's Art/imgi_10_Jacksons_Pro_Arte_Renaissance_Mop.jpg" alt="Paint brushes"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Form -->
+      <div class="col-lg-6 d-flex align-items-center">
+        <div class="acc-login__form">
+          <h2 class="acc-title acc-title--page">Welcome back</h2>
+          <p class="acc-sub mb-4">Log in to see the kit for your faculty.</p>
+
+          <div class="acc-alert acc-alert--error" id="login-alert" role="alert" hidden></div>
+
+          <form id="login-form" novalidate>
+            <div class="acc-field" data-field="email">
+              <label class="acc-label" for="email">University email</label>
+              <input class="acc-input" type="email" id="email" name="email" placeholder="name@university.edu.eg" autocomplete="email" required>
+              <div class="acc-error"></div>
+            </div>
+
+            <div class="acc-field" data-field="password">
+              <label class="acc-label" for="password">Password</label>
+              <input class="acc-input" type="password" id="password" name="password" autocomplete="current-password" required>
+              <div class="acc-error"></div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <label class="acc-check">
+                <input type="checkbox" id="remember" name="remember"> Remember me
+              </label>
+              <a href="#" class="acc-link small" id="forgot-link">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="acc-btn acc-btn--primary acc-btn--lg acc-btn--block">Log in</button>
+          </form>
+
+          <div class="acc-divider">or</div>
+
+          <button type="button" class="acc-btn acc-btn--lg acc-btn--block" id="google-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 12h6a6 6 0 1 1-1.8-4.3"/></svg>
+            Continue with Google
+          </button>
+
+          <p class="acc-login__foot">New to UniKit? <a href="signup.html" class="acc-link" id="signup-link">Create an account</a></p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap.js"></script>
+
+  <!-- This page's file. It imports what it needs from js/shared/ -->
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>

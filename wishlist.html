@@ -4,3 +4,72 @@
   Parts: Saved products · "Add all to cart" · empty state
   Its JavaScript: js/pages/wishlist.js
 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist · UniKit</title>
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body class="acc-page">
+
+  <!-- header-footer.js (Person 1) draws the header here -->
+  <div id="site-header"></div>
+
+  <div class="acc-layout">
+    <nav class="acc-menu" aria-label="Account">
+      <a href="profile.html">My profile</a>
+      <a href="orders.html">My orders</a>
+      <a href="wishlist.html" aria-current="page">Wishlist</a>
+      <button type="button" class="acc-menu__logout" data-action="logout">Log out</button>
+    </nav>
+
+    <main>
+      <div class="acc-head">
+        <div>
+          <h1 class="acc-title acc-title--page">Wishlist</h1>
+          <p class="acc-sub" id="wishlist-sub" hidden></p>
+        </div>
+        <button type="button" class="acc-btn acc-btn--primary" id="add-all" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 6H6"/></svg>
+          <span id="add-all-text">Add to cart</span>
+        </button>
+      </div>
+
+      <div class="acc-alert acc-alert--warning" id="stock-alert" role="status" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <span id="stock-alert-text"></span>
+      </div>
+
+      <div class="acc-grid" id="wishlist-grid"></div>
+
+      <!-- Empty state -->
+      <div class="acc-card acc-empty" id="wishlist-empty" hidden>
+        <div class="acc-empty__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+        </div>
+        <h2 class="acc-title acc-title--card">Nothing saved yet</h2>
+        <p class="acc-sub">Tap the heart on any product to keep it here for later.</p>
+        <div class="acc-empty__actions">
+          <a href="products.html" class="acc-btn acc-btn--primary">Browse products</a>
+          <a href="#" class="acc-btn" id="kit-link" hidden>See my kit</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- header-footer.js (Person 1) draws the footer here -->
+  <div id="site-footer"></div>
+
+  <div class="acc-toast" id="toast" role="status" hidden></div>
+
+  <script src="js/popper.min.js"></script>
+  <script src="js/bootstrap.js"></script>
+
+  <!-- This page's file. It imports what it needs from js/shared/ -->
+  <script type="module" src="js/pages/wishlist.js"></script>
+</body>
+</html>
