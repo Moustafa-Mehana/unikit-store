@@ -14,182 +14,158 @@
   <link rel="stylesheet" href="css/rules.css">
   <link rel="stylesheet" href="css/account.css">
 </head>
-<body class="acc-page">
+<body class="page">
 
   <!-- header-footer.js (Person 1) draws the header here -->
   <div id="site-header"></div>
 
-  <div class="acc-layout">
-    <nav class="acc-menu" aria-label="Account">
-      <a href="profile.html" aria-current="page">My profile</a>
+  <div class="account">
+    <nav class="side-menu">
+      <a href="profile.html" class="active">My profile</a>
       <a href="orders.html">My orders</a>
       <a href="wishlist.html">Wishlist</a>
-      <button type="button" class="acc-menu__logout" data-action="logout">Log out</button>
+      <button type="button" class="logout" id="logout">Log out</button>
     </nav>
 
     <main>
-      <div class="acc-head">
+      <div class="head-row">
         <div>
-          <h1 class="acc-title acc-title--page">My profile</h1>
-          <p class="acc-sub">Your details and your academic profile. We use your profile to build your kit.</p>
+          <h1 class="page-title">My profile</h1>
+          <p class="note">Your details and your academic profile. We use your profile to build your kit.</p>
         </div>
       </div>
 
       <!-- Details -->
-      <section class="acc-card">
-        <div class="acc-person">
-          <span class="acc-avatar" id="avatar"></span>
+      <section class="box">
+        <div class="person">
+          <span class="avatar" id="avatar"></span>
           <div>
-            <div class="acc-person__name" id="person-name"></div>
-            <div class="acc-muted" id="person-meta"></div>
+            <div class="person-name" id="person-name"></div>
+            <div class="small-note" id="person-email"></div>
           </div>
         </div>
 
         <form id="details-form" novalidate>
-          <div class="acc-alert" data-alert hidden></div>
-          <div class="row g-3">
+          <div class="msg" hidden></div>
+          <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <div class="acc-field mb-0" data-field="name">
-                <label class="acc-label" for="d-name">Full name</label>
-                <input class="acc-input" id="d-name" name="name" autocomplete="name">
-                <div class="acc-error"></div>
-              </div>
+              <label class="label" for="d-name">Full name</label>
+              <input class="input" id="d-name">
             </div>
             <div class="col-md-6">
-              <div class="acc-field mb-0" data-field="phone">
-                <label class="acc-label" for="d-phone">Phone</label>
-                <input class="acc-input" id="d-phone" name="phone" type="tel" placeholder="01X XXXX XXXX" autocomplete="tel">
-                <div class="acc-error"></div>
-              </div>
+              <label class="label" for="d-phone">Phone</label>
+              <input class="input" id="d-phone" type="tel" placeholder="01X XXXX XXXX">
             </div>
             <div class="col-12">
-              <div class="acc-field" data-field="email">
-                <label class="acc-label" for="d-email">University email</label>
-                <input class="acc-input" id="d-email" name="email" type="email" autocomplete="email">
-                <div class="acc-error"></div>
-              </div>
+              <label class="label" for="d-email">University email</label>
+              <input class="input" id="d-email" type="email">
             </div>
           </div>
-          <button type="submit" class="acc-btn acc-btn--primary">Save changes</button>
+          <button type="submit" class="button dark">Save changes</button>
         </form>
       </section>
 
       <!-- Academic profile -->
-      <section class="acc-card" id="academic">
-        <div class="acc-card__head">
-          <h2 class="acc-title acc-title--card">Academic profile</h2>
-          <p class="acc-sub">What you study decides your kit and the products we show you first.</p>
+      <section class="box">
+        <div class="box-head">
+          <h2 class="box-title">Academic profile</h2>
+          <p class="note">What you study decides your kit and the products we show you first.</p>
         </div>
 
         <form id="academic-form" novalidate>
-          <div class="acc-alert" data-alert hidden></div>
-          <div class="acc-field">
-            <label class="acc-label" for="a-university">University</label>
-            <select class="acc-select form-select" id="a-university" name="university">
+          <div class="msg" hidden></div>
+          <div class="field">
+            <label class="label" for="a-university">University</label>
+            <select class="input" id="a-university">
               <option value="">Choose your university</option>
             </select>
           </div>
           <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <label class="acc-label" for="a-faculty">Faculty</label>
-              <select class="acc-select form-select" id="a-faculty" name="faculty">
+              <label class="label" for="a-faculty">Faculty</label>
+              <select class="input" id="a-faculty">
                 <option value="">Choose your faculty</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="acc-label" for="a-department">Department</label>
-              <select class="acc-select form-select" id="a-department" name="department">
+              <label class="label" for="a-department">Department</label>
+              <select class="input" id="a-department">
                 <option value="">Choose your department</option>
               </select>
             </div>
           </div>
-
-          <div class="acc-alert acc-alert--info">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            Changing your faculty or department updates your kit right away.
-          </div>
-
-          <button type="submit" class="acc-btn acc-btn--primary">Save academic profile</button>
+          <button type="submit" class="button dark">Save academic profile</button>
         </form>
       </section>
 
       <!-- Delivery -->
-      <section class="acc-card">
-        <div class="acc-card__head">
-          <h2 class="acc-title acc-title--card">Delivery</h2>
-          <p class="acc-sub">Checkout starts with this choice. You can still change it per order.</p>
+      <section class="box">
+        <div class="box-head">
+          <h2 class="box-title">Delivery</h2>
+          <p class="note">Checkout starts with this choice. You can still change it per order.</p>
         </div>
 
         <form id="delivery-form" novalidate>
-          <div class="acc-alert" data-alert hidden></div>
+          <div class="msg" hidden></div>
           <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <label class="acc-option">
-                <input type="radio" name="method" value="pickup">
+              <label class="option">
+                <input type="radio" name="method" value="pickup" checked>
                 <span>
-                  <span class="acc-option__title">Pick up on campus</span>
-                  <span class="acc-muted">At your faculty · free</span>
+                  <span class="option-title">Pick up on campus</span>
+                  <span class="small-note">At your faculty · free</span>
                 </span>
               </label>
             </div>
             <div class="col-md-6">
-              <label class="acc-option">
+              <label class="option">
                 <input type="radio" name="method" value="home">
                 <span>
-                  <span class="acc-option__title">Home delivery</span>
-                  <span class="acc-muted">2–3 days · fee shown at checkout</span>
+                  <span class="option-title">Home delivery</span>
+                  <span class="small-note">2–3 days · fee shown at checkout</span>
                 </span>
               </label>
             </div>
           </div>
 
-          <div class="acc-field" id="pickup-field">
-            <label class="acc-label" for="pickup-point">Campus pickup point</label>
-            <select class="acc-select form-select" id="pickup-point" name="pickupPoint">
-              <option value="Faculty gate">Faculty gate</option>
-              <option value="Main gate">Main gate</option>
-              <option value="Central library">Central library</option>
-              <option value="Student union">Student union</option>
+          <div class="field" id="pickup-field">
+            <label class="label" for="pickup-point">Campus pickup point</label>
+            <select class="input" id="pickup-point">
+              <option>Faculty gate</option>
+              <option>Main gate</option>
+              <option>Central library</option>
+              <option>Student union</option>
             </select>
           </div>
 
-          <button type="submit" class="acc-btn acc-btn--primary">Save delivery</button>
+          <button type="submit" class="button dark">Save delivery</button>
         </form>
       </section>
 
       <!-- Password -->
-      <section class="acc-card">
-        <div class="acc-card__head">
-          <h2 class="acc-title acc-title--card">Password</h2>
-          <p class="acc-sub">At least 8 characters.</p>
+      <section class="box">
+        <div class="box-head">
+          <h2 class="box-title">Password</h2>
+          <p class="note">At least 8 characters.</p>
         </div>
 
         <form id="password-form" novalidate>
-          <div class="acc-alert" data-alert hidden></div>
+          <div class="msg" hidden></div>
           <div class="row g-3 mb-3">
             <div class="col-md-4">
-              <div class="acc-field mb-0" data-field="current">
-                <label class="acc-label" for="p-current">Current password</label>
-                <input class="acc-input" id="p-current" name="current" type="password" autocomplete="current-password">
-                <div class="acc-error"></div>
-              </div>
+              <label class="label" for="p-current">Current password</label>
+              <input class="input" id="p-current" type="password">
             </div>
             <div class="col-md-4">
-              <div class="acc-field mb-0" data-field="next">
-                <label class="acc-label" for="p-next">New password</label>
-                <input class="acc-input" id="p-next" name="next" type="password" autocomplete="new-password">
-                <div class="acc-error"></div>
-              </div>
+              <label class="label" for="p-new">New password</label>
+              <input class="input" id="p-new" type="password">
             </div>
             <div class="col-md-4">
-              <div class="acc-field mb-0" data-field="confirm">
-                <label class="acc-label" for="p-confirm">Confirm new password</label>
-                <input class="acc-input" id="p-confirm" name="confirm" type="password" autocomplete="new-password">
-                <div class="acc-error"></div>
-              </div>
+              <label class="label" for="p-confirm">Confirm new password</label>
+              <input class="input" id="p-confirm" type="password">
             </div>
           </div>
-          <button type="submit" class="acc-btn">Update password</button>
+          <button type="submit" class="button">Update password</button>
         </form>
       </section>
     </main>
@@ -198,10 +174,7 @@
   <!-- header-footer.js (Person 1) draws the footer here -->
   <div id="site-footer"></div>
 
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.js"></script>
-
-  <!-- This page's file. It imports what it needs from js/shared/ -->
-  <script type="module" src="js/pages/profile.js"></script>
+  <script src="js/shared/account-service.js"></script>
+  <script src="js/pages/profile.js"></script>
 </body>
 </html>

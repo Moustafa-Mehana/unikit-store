@@ -2,69 +2,40 @@
  * js/shared/account-service.js
  * Owner: Person 2
  *
- * The student:
- * - log in, sign up, log out
- * - send guests to log in (checkout, orders)
- * - academic profile (university, faculty, department)
- * - wishlist (save / unsave / list)
+ * The student: sign up, log in, log out, profile, wishlist.
+ * Everything is saved in the browser (localStorage). There is no server.
+ * (Class project: the password is saved as it is, this is not real security.)
  *
- * Everything is saved in the browser (localStorage). There is no server,
- * so passwords are only hashed to keep them out of plain sight — this is
- * a class project, not real security.
+ * Add it to a page with:  <script src="js/shared/account-service.js"></script>
+ * then call any function below from your own file.
  *
- * How to use it in another file:
- *   import { currentUser, isSaved, toggleSave } from '../shared/account-service.js';
+ *   signUp(name, email, password)      → "" if OK, or the error text
+ *   logIn(email, password)             → "" if OK, or the error text
+ *   logOut()                           → goes to index.html
+ *   currentUser()                      → { name, email, phone, profile, delivery, wishlist } or null
+ *   isLoggedIn()                       → true / false
+ *   requireLogin()                     → not logged in? goes to login.html
+ *   initials()                         → "OA"
+ *   updateDetails(name, email, phone)  → "" if OK, or the error text
+ *   changePassword(current, newPass)   → "" if OK, or the error text
  *
- * ---------------------------------------------------------------------
- * Exports
- * ---------------------------------------------------------------------
- *  Log in / out
- *    signUp({ name, email, password })      → { ok, error?, field? }   (also logs in)
- *    logIn(email, password, remember)       → { ok, error?, field? }
- *    logOut()                               → goes to index.html
- *    currentUser()                          → user object or null
- *    isLoggedIn()                           → true / false
- *    requireLogin()                         → guest? sends to login.html?next=<this page>
- *    initials(user?)                        → "OA"
+ *   getProfile()                       → { university, faculty, department } or null
+ *   saveProfile(university, faculty, department)
+ *   profileLabel()                     → "ENG · Civil"
+ *   UNIVERSITIES, FACULTIES, getFaculty(id)
  *
- *  Details & password
- *    updateDetails({ name, email, phone })  → { ok, error?, field? }
- *    changePassword(current, next)          → { ok, error?, field? }
+ *   getDelivery() / saveDelivery(method, pickupPoint)     (checkout reads it)
  *
- *  Academic profile
- *    getProfile()                           → { university, faculty, department } or null
- *    saveProfile({ university, faculty, department })
- *    profileLabel()                         → "CS · Software Engineering"
- *    UNIVERSITIES                           → [ "Cairo University", … ]
- *    FACULTIES                              → [ { id, name, short, departments: [] } ]
- *    getFaculty(id)                         → one faculty or null
- *
- *  Delivery preference (checkout reads it)
- *    getDelivery()                          → { method: "pickup"|"home", pickupPoint }
- *    saveDelivery({ method, pickupPoint })
- *
- *  Wishlist
- *    getWishlist()                          → [ { id, savedAt, snapshot } ]
- *    wishlistIds()                          → [ "law-01", … ]
- *    wishlistCount()                        → 5
- *    isSaved(id)                            → true / false
- *    save(productOrId) / unsave(id)
- *    toggleSave(productOrId)                → true if it is saved now
- *    clearWishlist()
- *
- *  Every change fires the document event "unikit:change" with detail { key }
- *    key = "user" | "profile" | "wishlist" | "delivery"
- *  so the header can update the heart / profile without a reload.
- * ---------------------------------------------------------------------
+ *   getWishlist()                      → [ product, product, … ]
+ *   wishlistCount()                    → 3
+ *   isInWishlist(id)                   → true / false
+ *   addToWishlist(product)
+ *   removeFromWishlist(id)
+ *   toggleWishlist(product)            → true if it is saved now
  */
 
-/* ---------- Storage keys ---------- */
-const KEY_USERS = 'unikit.users';          // all accounts on this browser
-const KEY_SESSION = 'unikit.session';      // email of who is logged in
-const KEY_GUEST_WISHLIST = 'unikit.wishlist.guest';
-
-/* ---------- Academic lists ---------- */
-export const UNIVERSITIES = [
+/* ---------- Lists ---------- */
+const UNIVERSITIES = [
   'Egyptian Russian University',
   'Cairo University',
   'Ain Shams University',
@@ -76,11 +47,11 @@ export const UNIVERSITIES = [
   'The British University in Egypt'
 ];
 
-export const FACULTIES = [
+const FACULTIES = [
   { id: 'engineering', name: 'Engineering', short: 'ENG',
-    departments: ['Civil', 'Mechanical', 'Electrical', 'Architecture'] },
+    departments: ['Electrical', 'Mechanical', 'Civil', 'Architecture'] },
   { id: 'pharmacy', name: 'Pharmacy', short: 'PHR',
-    departments: ['Pharmaceutics', 'Pharmacology', 'Clinical Pharmacy', 'Pharmaceutical Chemistry'] },
+    departments: ['Clinical Pharmacy', 'Pharmaceutics', 'Pharmacology', 'Pharmacognosy'] },
   { id: 'computer-science', name: 'Computer Science', short: 'CS',
     departments: ['Software Engineering', 'Information Systems', 'Artificial Intelligence', 'Networks & Security'] },
   { id: 'applied-arts', name: 'Applied Arts', short: 'AA',
@@ -93,306 +64,218 @@ export const FACULTIES = [
     departments: ['Business Information Systems', 'Data Analytics', 'E-Business', 'Accounting Information Systems'] }
 ];
 
-export function getFaculty(id) {
-  return FACULTIES.find((f) => f.id === id) || null;
+function getFaculty(id) {
+  return FACULTIES.find(f => f.id === id) || null;
 }
 
-/* ---------- Small storage helpers ---------- */
-function read(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? fallback : JSON.parse(raw);
-  } catch (e) {
-    return fallback;
-  }
+/* ---------- Saving in the browser ---------- */
+// all accounts:    "unikit-users"   →  { "omar@eru.edu.eg": { name, email, password, … } }
+// who is in now:   "unikit-current" →  "omar@eru.edu.eg"
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem('unikit-users')) || {};
 }
 
-function write(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) {
-    // storage full or blocked
-  }
+function saveUsers(users) {
+  localStorage.setItem('unikit-users', JSON.stringify(users));
 }
 
-function changed(key) {
-  document.dispatchEvent(new CustomEvent('unikit:change', { detail: { key } }));
+// save the changes made to the logged-in user
+function saveCurrentUser(user) {
+  const users = getUsers();
+  users[user.email] = user;
+  saveUsers(users);
 }
 
-/* ---------- Session: "remember me" → localStorage, otherwise only this tab ---------- */
-function sessionEmail() {
-  try {
-    return sessionStorage.getItem(KEY_SESSION) || localStorage.getItem(KEY_SESSION);
-  } catch (e) {
-    return null;
-  }
+function isValidEmail(email) {
+  return email.includes('@') && email.includes('.');
 }
 
-function startSession(email, remember) {
-  try {
-    sessionStorage.setItem(KEY_SESSION, email);
-    if (remember) localStorage.setItem(KEY_SESSION, email);
-    else localStorage.removeItem(KEY_SESSION);
-  } catch (e) {
-    // blocked
-  }
-}
+/* ---------- Sign up / log in / log out ---------- */
+function signUp(name, email, password) {
+  name = name.trim();
+  email = email.trim().toLowerCase();
 
-function endSession() {
-  try {
-    sessionStorage.removeItem(KEY_SESSION);
-    localStorage.removeItem(KEY_SESSION);
-  } catch (e) {
-    // blocked
-  }
-}
+  if (name === '') return 'Enter your full name.';
+  if (!isValidEmail(email)) return 'Enter a valid email address.';
+  if (password.length < 8) return 'Password needs at least 8 characters.';
 
-/* ---------- Users ---------- */
-const users = () => read(KEY_USERS, {});
-const saveUsers = (list) => write(KEY_USERS, list);
-const normEmail = (email) => String(email || '').trim().toLowerCase();
-const isEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const users = getUsers();
+  if (users[email]) return 'An account with this email already exists. Log in instead.';
 
-// Not real security: no server, so we only avoid storing the plain password.
-function hash(text) {
-  let h = 5381;
-  const s = 'unikit:' + text;
-  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
-  return 'h' + (h >>> 0).toString(36);
-}
-
-function publicUser(u) {
-  if (!u) return null;
-  return {
-    name: u.name,
-    email: u.email,
-    phone: u.phone || '',
-    createdAt: u.createdAt,
-    profile: u.profile || null,
-    delivery: u.delivery || null
-  };
-}
-
-function rawCurrent() {
-  const email = sessionEmail();
-  return email ? users()[email] || null : null;
-}
-
-function updateCurrent(fn) {
-  const all = users();
-  const email = sessionEmail();
-  if (!email || !all[email]) return false;
-  fn(all[email]);
-  saveUsers(all);
-  return true;
-}
-
-/* ---------- Log in / out ---------- */
-export function signUp({ name, email, password }) {
-  name = String(name || '').trim();
-  email = normEmail(email);
-  password = String(password || '');
-
-  if (!name) return { ok: false, field: 'name', error: 'Enter your full name.' };
-  if (!isEmail(email)) return { ok: false, field: 'email', error: 'Enter a valid email address.' };
-  if (password.length < 8) return { ok: false, field: 'password', error: 'Password needs at least 8 characters.' };
-
-  const all = users();
-  if (all[email]) return { ok: false, field: 'email', error: 'An account with this email already exists. Log in instead.' };
-
-  all[email] = {
-    name,
-    email,
+  users[email] = {
+    name: name,
+    email: email,
+    password: password,
     phone: '',
-    password: hash(password),
-    createdAt: new Date().toISOString(),
     profile: null,
     delivery: null,
-    wishlist: read(KEY_GUEST_WISHLIST, [])   // keep what they saved as a guest
+    wishlist: []
   };
-  saveUsers(all);
-  write(KEY_GUEST_WISHLIST, []);
-  startSession(email, true);
-  changed('user');
-  changed('wishlist');
-  return { ok: true };
+  saveUsers(users);
+  localStorage.setItem('unikit-current', email);
+  return '';
 }
 
-export function logIn(email, password, remember) {
-  email = normEmail(email);
-  if (!isEmail(email)) return { ok: false, field: 'email', error: 'Enter a valid email address.' };
-  if (!password) return { ok: false, field: 'password', error: 'Enter your password.' };
+function logIn(email, password) {
+  email = email.trim().toLowerCase();
 
-  const all = users();
-  const u = all[email];
-  if (!u || u.password !== hash(password)) return { ok: false, error: 'Email or password is wrong.' };
+  if (!isValidEmail(email)) return 'Enter a valid email address.';
+  if (password === '') return 'Enter your password.';
 
-  // move anything saved as a guest into the account
-  const guest = read(KEY_GUEST_WISHLIST, []);
-  if (guest.length) {
-    guest.forEach((item) => {
-      if (!u.wishlist.some((w) => w.id === item.id)) u.wishlist.push(item);
-    });
-    saveUsers(all);
-    write(KEY_GUEST_WISHLIST, []);
-  }
+  const user = getUsers()[email];
+  if (!user || user.password !== password) return 'Email or password is wrong.';
 
-  startSession(email, !!remember);
-  changed('user');
-  changed('wishlist');
-  return { ok: true };
+  localStorage.setItem('unikit-current', email);
+  return '';
 }
 
-export function logOut() {
-  endSession();
-  changed('user');
-  changed('wishlist');
+function logOut() {
+  localStorage.removeItem('unikit-current');
   window.location.href = 'index.html';
 }
 
-export const currentUser = () => publicUser(rawCurrent());
-export const isLoggedIn = () => !!rawCurrent();
+function currentUser() {
+  const email = localStorage.getItem('unikit-current');
+  if (!email) return null;
+  return getUsers()[email] || null;
+}
 
-export function requireLogin() {
+function isLoggedIn() {
+  return currentUser() !== null;
+}
+
+function requireLogin() {
   if (isLoggedIn()) return true;
-  const here = window.location.pathname.split('/').pop() + window.location.search;
-  window.location.href = 'login.html?next=' + encodeURIComponent(here || 'index.html');
+  window.location.href = 'login.html';
   return false;
 }
 
-export function initials(user = currentUser()) {
-  if (!user || !user.name) return '';
-  const parts = user.name.trim().split(/\s+/);
+function initials() {
+  const user = currentUser();
+  if (!user) return '';
+  const parts = user.name.split(' ');
   const first = parts[0].charAt(0);
   const last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : '';
   return (first + last).toUpperCase();
 }
 
 /* ---------- Details & password ---------- */
-export function updateDetails({ name, email, phone }) {
-  name = String(name || '').trim();
-  email = normEmail(email);
-  phone = String(phone || '').trim();
+function updateDetails(name, email, phone) {
+  name = name.trim();
+  email = email.trim().toLowerCase();
 
-  if (!name) return { ok: false, field: 'name', error: 'Enter your full name.' };
-  if (!isEmail(email)) return { ok: false, field: 'email', error: 'Enter a valid email address.' };
-  if (phone && !/^\+?[0-9 ]{8,15}$/.test(phone)) return { ok: false, field: 'phone', error: 'Enter a valid phone number.' };
+  if (name === '') return 'Enter your full name.';
+  if (!isValidEmail(email)) return 'Enter a valid email address.';
 
-  const all = users();
-  const oldEmail = sessionEmail();
-  const u = all[oldEmail];
-  if (!u) return { ok: false, error: 'Please log in again.' };
+  const users = getUsers();
+  const user = currentUser();
+  const oldEmail = user.email;
 
+  // new email → the account moves to the new email
   if (email !== oldEmail) {
-    if (all[email]) return { ok: false, field: 'email', error: 'Another account uses this email.' };
-    delete all[oldEmail];
-    u.email = email;
-    let remembered = false;
-    try { remembered = localStorage.getItem(KEY_SESSION) === oldEmail; } catch (e) { /* blocked */ }
-    startSession(email, remembered);
+    if (users[email]) return 'Another account uses this email.';
+    delete users[oldEmail];
+    localStorage.setItem('unikit-current', email);
   }
-  u.name = name;
-  u.phone = phone;
-  all[email] = u;
-  saveUsers(all);
-  changed('user');
-  return { ok: true };
+
+  user.name = name;
+  user.email = email;
+  user.phone = phone.trim();
+  users[email] = user;
+  saveUsers(users);
+  return '';
 }
 
-export function changePassword(current, next) {
-  const u = rawCurrent();
-  if (!u) return { ok: false, error: 'Please log in again.' };
-  if (u.password !== hash(current)) return { ok: false, field: 'current', error: 'Current password is wrong.' };
-  if (String(next || '').length < 8) return { ok: false, field: 'next', error: 'New password needs at least 8 characters.' };
-  updateCurrent((x) => { x.password = hash(next); });
-  return { ok: true };
+function changePassword(current, newPass) {
+  const user = currentUser();
+  if (user.password !== current) return 'Current password is wrong.';
+  if (newPass.length < 8) return 'New password needs at least 8 characters.';
+
+  user.password = newPass;
+  saveCurrentUser(user);
+  return '';
 }
 
 /* ---------- Academic profile ---------- */
-export function getProfile() {
-  const u = rawCurrent();
-  return u && u.profile ? { ...u.profile } : null;
+function getProfile() {
+  const user = currentUser();
+  return user ? user.profile : null;
 }
 
-export function saveProfile({ university, faculty, department }) {
-  const profile = {
-    university: String(university || ''),
-    faculty: String(faculty || ''),
-    department: String(department || '')
-  };
-  const ok = updateCurrent((u) => { u.profile = profile; });
-  if (ok) changed('profile');
-  return { ok };
+function saveProfile(university, faculty, department) {
+  const user = currentUser();
+  user.profile = { university: university, faculty: faculty, department: department };
+  saveCurrentUser(user);
 }
 
-export function profileLabel() {
-  const p = getProfile();
-  if (!p || !p.faculty) return '';
-  const f = getFaculty(p.faculty);
-  return [f ? f.short : p.faculty, p.department].filter(Boolean).join(' · ');
+function profileLabel() {
+  const profile = getProfile();
+  if (!profile) return '';
+  const faculty = getFaculty(profile.faculty);
+  return faculty.short + ' · ' + profile.department;
 }
 
-/* ---------- Delivery preference ---------- */
-export function getDelivery() {
-  const u = rawCurrent();
-  return (u && u.delivery) || { method: 'pickup', pickupPoint: '' };
+/* ---------- Delivery choice (checkout reads it) ---------- */
+function getDelivery() {
+  const user = currentUser();
+  if (user && user.delivery) return user.delivery;
+  return { method: 'pickup', pickupPoint: '' };
 }
 
-export function saveDelivery({ method, pickupPoint }) {
-  const ok = updateCurrent((u) => {
-    u.delivery = { method: method === 'home' ? 'home' : 'pickup', pickupPoint: String(pickupPoint || '') };
+function saveDelivery(method, pickupPoint) {
+  const user = currentUser();
+  user.delivery = { method: method, pickupPoint: pickupPoint };
+  saveCurrentUser(user);
+}
+
+/* ---------- Wishlist ----------
+   Saved inside the user's account. Each item is a small copy of the product,
+   so the wishlist page can show it without asking any other file. */
+function getWishlist() {
+  const user = currentUser();
+  return user ? user.wishlist : [];
+}
+
+function wishlistCount() {
+  return getWishlist().length;
+}
+
+function isInWishlist(id) {
+  return getWishlist().some(item => item.id === id);
+}
+
+function addToWishlist(product) {
+  if (isInWishlist(product.id)) return;
+
+  const user = currentUser();
+  user.wishlist.push({
+    id: product.id,
+    name: product.name,
+    price: product.price,
+    photo: product.photo,
+    faculty: product.faculty,
+    stock: product.stock,
+    rating: product.rating,
+    reviews: product.reviews
   });
-  if (ok) changed('delivery');
-  return { ok };
+  saveCurrentUser(user);
 }
 
-/* ---------- Wishlist (guests get one too; it joins their account when they log in) ---------- */
-function listRaw() {
-  const u = rawCurrent();
-  return u ? u.wishlist || [] : read(KEY_GUEST_WISHLIST, []);
+function removeFromWishlist(id) {
+  const user = currentUser();
+  user.wishlist = user.wishlist.filter(item => item.id !== id);
+  saveCurrentUser(user);
 }
 
-function saveList(list) {
-  if (!updateCurrent((u) => { u.wishlist = list; })) write(KEY_GUEST_WISHLIST, list);
-  changed('wishlist');
-}
+// guests go to log in first
+function toggleWishlist(product) {
+  if (!requireLogin()) return false;
 
-// a few fields so the wishlist can still draw the card if the catalog can't find the product
-function snapshot(p) {
-  if (!p || typeof p !== 'object') return null;
-  return {
-    name: p.name, price: p.price, photo: p.photo || p.image, faculty: p.faculty,
-    stock: p.stock, rating: p.rating, reviews: p.reviews
-  };
-}
-
-const idOf = (p) => String(typeof p === 'object' && p !== null ? p.id : p);
-
-export const getWishlist = () => listRaw().slice();
-export const wishlistIds = () => listRaw().map((w) => w.id);
-export const wishlistCount = () => listRaw().length;
-export const isSaved = (id) => wishlistIds().includes(idOf(id));
-
-export function save(product) {
-  const id = idOf(product);
-  if (!id || isSaved(id)) return;
-  const list = listRaw();
-  list.unshift({ id, savedAt: new Date().toISOString(), snapshot: snapshot(product) });
-  saveList(list);
-}
-
-export function unsave(product) {
-  const id = idOf(product);
-  saveList(listRaw().filter((w) => w.id !== id));
-}
-
-export function toggleSave(product) {
-  if (isSaved(product)) {
-    unsave(product);
+  if (isInWishlist(product.id)) {
+    removeFromWishlist(product.id);
     return false;
   }
-  save(product);
+  addToWishlist(product);
   return true;
 }
-
-export const clearWishlist = () => saveList([]);

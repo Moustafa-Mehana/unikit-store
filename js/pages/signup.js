@@ -1,197 +1,99 @@
 /*
  * Script of signup.html — Sign up
  * Owner: Person 2
+ * Uses: js/shared/account-service.js
  *
- * What goes here: everything that makes signup.html work
- * (Step 1 account · Step 2 academic profile (university, faculty, department)).
- * Uses the shared files in js/shared/ — never another page file.
- *
- * Not logged in → step 1.  Already logged in → step 2 straight away.
+ * Step 1: make the account.   Step 2: choose university, faculty, department.
+ * Already logged in → straight to step 2.
  */
 
-import {
-  isLoggedIn, signUp, getProfile, saveProfile, getFaculty, UNIVERSITIES, FACULTIES
-} from '../shared/account-service.js';
+/* ---------- Go to step 2 ---------- */
+function showStep2() {
+  document.getElementById('step-1').hidden = true;
+  document.getElementById('step-2').hidden = false;
 
-const params = new URLSearchParams(window.location.search);
+  document.getElementById('step-label-1').className = 'done';
+  document.getElementById('step-label-2').className = 'active';
 
-function nextPage() {
-  const next = params.get('next') || '';
-  return /^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(next) ? next : '';
-}
-
-/* ---------- Stepper ---------- */
-const CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-
-function goToStep(n) {
-  document.querySelectorAll('#steps li').forEach((li) => {
-    const s = Number(li.dataset.step);
-    li.classList.toggle('is-current', s === n);
-    li.classList.toggle('is-done', s < n);
-    if (s === n) li.setAttribute('aria-current', 'step');
-    else li.removeAttribute('aria-current');
-    li.querySelector('.acc-steps__num').innerHTML = s < n ? CHECK : String(s);
-  });
-
-  document.getElementById('step-1').hidden = n !== 1;
-  document.getElementById('step-2').hidden = n !== 2;
-
-  const skip = document.getElementById('skip-link');
-  skip.hidden = n !== 2;
-  skip.href = nextPage() || 'index.html';
-
-  if (n === 2) buildProfileForm();
-  window.scrollTo(0, 0);
+  fillUniversities();
+  fillFaculties();
 }
 
 /* ---------- Step 1 · Account ---------- */
-const accountForm = document.getElementById('account-form');
-const accountAlert = document.getElementById('account-alert');
+document.getElementById('account-form').addEventListener('submit', (e) => {
+  e.preventDefault();   // stop the page from reloading
 
-function clearErrors() {
-  accountAlert.hidden = true;
-  accountForm.querySelectorAll('.acc-field').forEach((f) => {
-    f.classList.remove('has-error');
-    f.querySelector('.acc-error').textContent = '';
-  });
-}
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('confirm').value;
+  const terms = document.getElementById('terms').checked;
 
-function fieldError(name, text) {
-  const field = accountForm.querySelector(`[data-field="${name}"]`);
-  if (!field) {
-    accountAlert.textContent = text;
-    accountAlert.hidden = false;
-    return;
-  }
-  field.classList.add('has-error');
-  field.querySelector('.acc-error').textContent = text;
-  field.querySelector('input').focus();
-}
-
-accountForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  clearErrors();
-
-  const f = accountForm;
-  if (f.password.value.length >= 8 && f.password.value !== f.confirm.value) {
-    fieldError('confirm', 'Passwords don’t match.');
-    return;
-  }
-  if (!f.terms.checked) {
-    fieldError('terms', 'Please accept the terms to continue.');
-    return;
+  let error = '';
+  if (password !== confirm) {
+    error = 'Passwords don’t match.';
+  } else if (!terms) {
+    error = 'Please accept the terms to continue.';
+  } else {
+    error = signUp(name, email, password);
   }
 
-  const result = signUp({ name: f.name.value, email: f.email.value, password: f.password.value });
-  if (!result.ok) {
-    fieldError(result.field, result.error);
+  if (error !== '') {
+    const message = document.getElementById('account-message');
+    message.textContent = error;
+    message.hidden = false;
     return;
   }
-  goToStep(2);
+  showStep2();
 });
-
-if (nextPage()) {
-  document.getElementById('login-link').href = 'login.html?next=' + encodeURIComponent(nextPage());
-}
 
 /* ---------- Step 2 · Academic profile ---------- */
-const profileForm = document.getElementById('profile-form');
-let built = false;
-
-// one option button: <input type=radio> + <label>
-function chip(group, value, text, checked) {
-  const id = group + '-' + String(value).replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-  const frag = document.createDocumentFragment();
-
-  const input = document.createElement('input');
-  input.type = 'radio';
-  input.className = 'acc-chip-input';
-  input.name = group;
-  input.id = id;
-  input.value = value;
-  input.checked = !!checked;
-
-  const label = document.createElement('label');
-  label.className = 'acc-chip';
-  label.htmlFor = id;
-  label.textContent = text;
-
-  frag.append(input, label);
-  return frag;
+function fillUniversities() {
+  const select = document.getElementById('university');
+  UNIVERSITIES.forEach(u => {
+    select.innerHTML += `<option>${u}</option>`;
+  });
 }
 
-function renderDepartments(facultyId, selected) {
+// each faculty is a radio button inside a label: <label class="chip"><input type="radio"> Engineering</label>
+function fillFaculties() {
+  const box = document.getElementById('faculty-chips');
+  FACULTIES.forEach(f => {
+    box.innerHTML += `<label class="chip"><input type="radio" name="faculty" value="${f.id}" onchange="fillDepartments('${f.id}')">${f.name}</label>`;
+  });
+}
+
+function fillDepartments(facultyId) {
   const box = document.getElementById('department-chips');
   box.innerHTML = '';
-  const f = getFaculty(facultyId);
-  if (!f) {
-    box.innerHTML = '<span class="acc-muted">Pick your faculty first.</span>';
-    return;
-  }
-  f.departments.forEach((d) => box.appendChild(chip('department', d, d, d === selected)));
-}
-
-function current() {
-  const checked = (name) => {
-    const el = profileForm.querySelector(`input[name="${name}"]:checked`);
-    return el ? el.value : '';
-  };
-  return {
-    university: profileForm.university.value,
-    faculty: checked('faculty'),
-    department: checked('department')
-  };
-}
-
-const isComplete = (p) => p.university && p.faculty && p.department;
-
-function updateSummary() {
-  const p = current();
-  const summary = document.getElementById('kit-summary');
-  document.getElementById('show-products').disabled = !isComplete(p);
-
-  if (!isComplete(p)) {
-    summary.textContent = 'Pick your university, faculty and department.';
-    return;
-  }
-  const strong = document.createElement('strong');
-  strong.textContent = 'Your kit is ready';
-  summary.replaceChildren(strong, ' · ' + getFaculty(p.faculty).name + ' · ' + p.department);
-}
-
-function buildProfileForm() {
-  if (built) return;
-  built = true;
-
-  const saved = getProfile() || {};
-
-  UNIVERSITIES.forEach((u) => {
-    profileForm.university.appendChild(new Option(u, u, false, u === saved.university));
+  getFaculty(facultyId).departments.forEach(d => {
+    box.innerHTML += `<label class="chip"><input type="radio" name="department" value="${d}">${d}</label>`;
   });
-
-  const facBox = document.getElementById('faculty-chips');
-  FACULTIES.forEach((f) => facBox.appendChild(chip('faculty', f.id, f.name, f.id === saved.faculty)));
-
-  renderDepartments(saved.faculty, saved.department);
-  updateSummary();
 }
 
-profileForm.addEventListener('change', (e) => {
-  if (e.target.name === 'faculty') renderDepartments(e.target.value, '');
-  updateSummary();
-});
+// the value of the checked radio button, or '' if none is checked
+function checkedValue(name) {
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  return checked ? checked.value : '';
+}
 
-profileForm.addEventListener('submit', (e) => {
+document.getElementById('profile-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const p = current();
-  if (!isComplete(p)) return;
 
-  saveProfile(p);
-  goToStep(3);
+  const university = document.getElementById('university').value;
+  const faculty = checkedValue('faculty');
+  const department = checkedValue('department');
 
-  // Done → the page that sent them here, or their faculty page
-  window.location.href = nextPage() || 'faculty.html?f=' + encodeURIComponent(p.faculty);
+  if (!university || !faculty || !department) {
+    document.getElementById('kit-text').textContent = 'Please pick your university, faculty and department.';
+    return;
+  }
+
+  saveProfile(university, faculty, department);
+
+  // go to the student's faculty page
+  window.location.href = 'faculty.html?f=' + faculty;
 });
 
 /* ---------- Start ---------- */
-goToStep(isLoggedIn() ? 2 : 1);
+if (isLoggedIn()) showStep2();

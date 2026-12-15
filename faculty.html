@@ -1,6 +1,222 @@
 <!--
-  Faculty page (faculty.html?f=…) — ONE page for all 7 faculties
-  Owner: Person 4
-  Parts: Faculty menu · hero · departments · years · products
-  Its JavaScript: js/pages/faculty.js
+  Faculty page — ONE page for every faculty:  faculty.html?f=engineering,  faculty.html?f=pharmacy …
+  Owner: Person 2 (Engineering · Pharmacy data)
+  Parts: header · faculty menu · hero · department filter · featured products · more products · footer
+  Its JavaScript: js/pages/faculty.js — it reads ?f= from the link and fills the empty parts below.
 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniKit</title>
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/faculty-page.css">
+</head>
+<body class="page">
+
+  <!-- ============ Header ============ -->
+  <header class="header">
+    <div class="container-page">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </span>
+        UniKit
+      </a>
+
+      <nav class="top-links">
+        ls
+      </nav>
+
+      <form class="search" action="products.html">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="search" name="q" placeholder="Search tools — lab coat, Arduino, drafting set">
+      </form>
+
+      <a href="wishlist.html" class="icon-link" aria-label="Wishlist">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
+      </a>
+      <a href="cart.html" class="icon-link" aria-label="Cart">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 6H6"/></svg>
+        <span class="cart-count" id="cart-count" hidden></span>
+      </a>
+
+      <!-- filled by faculty.js -->
+      <a href="login.html" class="user" id="user"></a>
+    </div>
+  </header>
+
+  <main class="container-page">
+
+    <div class="crumbs">
+      <a href="index.html">Home</a> / <a href="products.html">Faculties</a> / <span id="crumb-name"></span>
+    </div>
+
+    <!-- ============ Faculty menu + hero ============ -->
+    <div class="faculty-top">
+      <nav class="faculty-menu">
+        <div class="menu-label">OUR FACULTIES</div>
+        <a href="faculty.html?f=engineering" data-id="engineering">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 21h20Z"/></svg>
+          Engineering
+        </a>
+        <a href="faculty.html?f=pharmacy" data-id="pharmacy">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/></svg>
+          Pharmacy
+        </a>
+        <a href="faculty.html?f=computer-science" data-id="computer-science">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+          Computer Science
+        </a>
+        <a href="faculty.html?f=applied-arts" data-id="applied-arts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          Applied Arts
+        </a>
+        <a href="faculty.html?f=fine-arts" data-id="fine-arts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/></svg>
+          Fine Arts
+        </a>
+        <a href="faculty.html?f=law" data-id="law">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M7 21h10M3 7h18M6 7l-3 7a3 3 0 0 0 6 0ZM18 7l-3 7a3 3 0 0 0 6 0Z"/></svg>
+          Law
+        </a>
+        <a href="faculty.html?f=mis" data-id="mis">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M8 17V9M13 17V5M18 17v-3"/></svg>
+          MIS
+        </a>
+        <a href="products.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          All products
+        </a>
+      </nav>
+
+      <section class="hero">
+        <div>
+          <span class="hero-icon" id="hero-icon"></span>
+          <h1 class="hero-title" id="hero-title"></h1>
+          <p class="hero-tagline" id="hero-tagline"></p>
+          <p class="hero-text" id="hero-text"></p>
+          <div class="hero-buttons">
+            <a href="#products" class="button yellow">Shop now →</a>
+            <button type="button" class="button see-through" onclick="showMyKit()">My kit</button>
+          </div>
+        </div>
+
+        <div class="hero-photos" id="hero-photos"></div>
+      </section>
+    </div>
+
+    <!-- ============ Filters ============ -->
+    <div class="filters">
+      <div class="dep-list" id="dep-list">
+        <button type="button" data-dep="" onclick="selectDepartment(this)" class="active">All departments</button>
+        <!-- faculty.js adds one button per department here -->
+      </div>
+    </div>
+
+    <!-- ============ Products (cards drawn by faculty.js) ============ -->
+    <div id="products">
+      <section class="products-section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Featured products</h2>
+            <p class="note">Most bought by <span class="faculty-name"></span> students this term</p>
+          </div>
+          <a href="products.html" class="button view-all">View all</a>
+        </div>
+        <div class="product-grid" id="featured-grid"></div>
+      </section>
+
+      <section class="products-section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">More for your studies</h2>
+            <p class="note">Tools and supplies across all <span class="faculty-name"></span> departments</p>
+          </div>
+          <a href="products.html" class="button view-all">View all</a>
+        </div>
+        <div class="product-grid" id="more-grid"></div>
+      </section>
+    </div>
+
+    <!-- ============ 3 small boxes ============ -->
+    <div class="perks">
+      <div class="perk">
+        <span class="perk-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><b>Matched to your course</b><span>Every item is on your faculty’s course list.</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+        <div><b>Campus delivery</b><span>Collect at your faculty in 1–2 days.</span></div>
+      </div>
+      <div class="perk">
+        <span class="perk-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span>
+        <div><b>Easy returns</b><span>Return unopened items within 14 days.</span></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="footer">
+    <div class="container-page">
+      <div class="footer-cols">
+        <div>
+          <a href="index.html" class="logo">
+            <span class="logo-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </span>
+            UniKit
+          </a>
+          <p>Every tool your degree asks for — sorted by<br>university, faculty and department.</p>
+        </div>
+        <div>
+          <h4>Faculties</h4>
+          <a href="faculty.html?f=engineering">Engineering</a>
+          <a href="faculty.html?f=pharmacy">Pharmacy</a>
+          <a href="faculty.html?f=computer-science">Computer Science</a>
+          <a href="faculty.html?f=applied-arts">Applied Arts</a>
+          <a href="faculty.html?f=fine-arts">Fine Arts</a>
+          <a href="faculty.html?f=law">Law</a>
+          <a href="faculty.html?f=mis">MIS</a>
+        </div>
+        <div>
+          <h4>Help</h4>
+          <a href="orders.html">Track an order</a>
+          <a href="#">Delivery to campus</a>
+          <a href="#">Returns</a>
+          <a href="#">Contact us</a>
+        </div>
+        <div>
+          <h4>Company</h4>
+          <a href="#">About</a>
+          <a href="#">Sell with us</a>
+          <a href="#">Student ambassadors</a>
+          <a href="#">Terms &amp; privacy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 UniKit</span>
+        <span>Made for university students</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="popup-msg" id="popup-msg" hidden></div>
+
+  <!-- every faculty's data -->
+  <script src="data/engineering.js"></script>
+  <script src="data/pharmacy.js"></script>
+  <script src="data/computer-science.js"></script>
+  <script src="data/applied-arts.js"></script>
+  <script src="data/fine-arts.js"></script>
+  <script src="data/law.js"></script>
+  <script src="data/mis.js"></script>
+
+  <script src="js/shared/account-service.js"></script>
+  <script src="js/shared/cart-service.js"></script>
+  <script src="js/pages/faculty.js"></script>
+</body>
+</html>
