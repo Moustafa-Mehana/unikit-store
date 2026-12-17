@@ -16,9 +16,32 @@
 /* ---------- 0. Which faculty? ---------- */
 // every faculty that has its data ready (from the data/ files).
 // When a teammate finishes their data file, add their faculty here.
+import {
+  currentUser,
+  getProfile,
+  initials,
+  profileLabel,
+  isInWishlist,
+  requireLogin,
+  toggleWishlist
+} from '../shared/account-service.js';
+const MIS_FACULTY = {
+  ...misData,
+  icon: '<path d="M3 3v18h18M8 17V9M13 17V5M18 17v-3"/>',
+  heroPhotos: misData.products.slice(0, 3).map(p => p.photo),
+  products: misData.products.map((p, i) => ({
+    ...p,
+    faculty: 'mis',
+    reviews: p.reviews || 0,
+    featured: i < 4
+  }))
+};
+
 const ALL_FACULTIES = {
   engineering: engineering,
-  pharmacy: pharmacy
+  pharmacy: pharmacy,
+  'computer-science': computerScience,
+  mis: MIS_FACULTY
 };
 
 const params = new URLSearchParams(window.location.search);

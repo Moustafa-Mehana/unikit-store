@@ -279,3 +279,28 @@ function toggleWishlist(product) {
   addToWishlist(product);
   return true;
 }
+export {
+  UNIVERSITIES,
+  FACULTIES,
+  getFaculty,
+  signUp,
+  logIn,
+  logOut,
+  currentUser,
+  isLoggedIn,
+  requireLogin,
+  initials,
+  updateDetails,
+  changePassword,
+  getProfile,
+  saveProfile,
+  profileLabel,
+  getDelivery,
+  saveDelivery,
+  getWishlist,
+  wishlistCount,
+  isInWishlist,
+  addToWishlist,
+  removeFromWishlist,
+  toggleWishlist
+};

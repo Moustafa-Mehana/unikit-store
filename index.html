@@ -1,6 +1,113 @@
-<!--
-  Home
-  Owner: Person 1
-  Parts: Hero + profile picker · Shop by faculty · Your kit · Everyday essentials · How it works
-  Its JavaScript: js/pages/index.js
--->
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="utf-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1">  
+<title>UniKit – Every tool your degree asks for</title>  
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">  
+<link href="css/rules.css" rel="stylesheet">  
+<link href="css/main.css" rel="stylesheet">  
+</head>  
+<body>  <!-- NAVBAR -->  <nav class="navbar navbar-expand-lg uk-nav sticky-top">  
+  <div class="container">  
+    <a class="navbar-brand uk-logo" href="#home"><span class="uk-logo-mark">🎓</span>UniKit</a>  
+    <button class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>  
+    <div class="collapse navbar-collapse" id="nav">  
+      <ul class="navbar-nav me-lg-3">  
+        <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>  
+        <li class="nav-item"><a class="nav-link" href="#faculties">Faculties</a></li>  
+        <li class="nav-item"><a class="nav-link" href="#kit">All products</a></li>  
+        <li class="nav-item"><a class="nav-link" href="#" data-bs-toggle="offcanvas" data-bs-target="#cartPanel">Orders</a></li>  
+      </ul>  
+      <div class="uk-search position-relative flex-grow-1 my-2 my-lg-0">  
+        <input id="searchInput" class="form-control" type="search" placeholder="Search tools — lab coat, Arduino, drafting set" autocomplete="off">  
+        <div id="searchResults" class="uk-results d-none"></div>  
+      </div>  
+      <div class="d-flex align-items-center gap-3 ms-lg-3 mt-2 mt-lg-0">  
+        <button class="uk-icon-btn" id="wishBtn" title="Wishlist" data-bs-toggle="offcanvas" data-bs-target="#wishPanel">♡<span class="uk-badge d-none" id="wishCount">0</span></button>  
+        <button class="uk-icon-btn" title="Cart" data-bs-toggle="offcanvas" data-bs-target="#cartPanel">🛒<span class="uk-badge" id="cartCount">0</span></button>  
+        <a href="login.html" id="loginLink" class="uk-login text-decoration-none">Login</a>  
+        <a href="#home" id="profileBox" class="uk-profile text-decoration-none d-none" title="Log out"><span class="uk-avatar" id="avatar">OA</span><span class="d-none d-xl-block lh-sm"><b id="navUni">[University]</b><small id="navProfile">CS · Year 2</small></span></a>  
+      </div>  
+    </div>  
+  </div>  
+</nav>  <!-- HERO -->  <header id="home" class="container pt-4">  
+  <section class="uk-hero">  
+    <div class="row g-4 align-items-center">  
+      <div class="col-lg-8">  
+        <p class="uk-eyebrow">Built for university students</p>  
+        <h1>Every tool your degree asks for.</h1>  
+        <p class="uk-lead">Pick your university, faculty, department and year — we’ll show the exact tools, books and lab supplies on your course list.</p>  
+        <div class="uk-stats"><div><b>7</b><span>faculties</span></div><div><b>90</b><span>products each</span></div><div><b>630</b><span>products at launch</span></div></div>  
+      </div>  
+      <div class="col-lg-4">  
+        <div class="uk-preview">  
+          <div class="uk-preview-img" id="previewImg"></div>  
+          <div class="uk-preview-body"><small id="previewYear">Your Year 2 kit</small><b id="previewText">4 items · CS · Software Eng.</b><span class="uk-ready">Ready</span></div>  
+        </div>  
+      </div>  
+    </div>  
+    <form id="profileForm" class="uk-form row g-3 align-items-end">  
+      <div class="col-6 col-lg"><label for="selUni">University</label><select id="selUni" class="form-select"></select></div>  
+      <div class="col-6 col-lg"><label for="selFac">Faculty</label><select id="selFac" class="form-select"></select></div>  
+      <div class="col-6 col-lg"><label for="selDept">Department</label><select id="selDept" class="form-select"></select></div>  
+      <div class="col-6 col-lg"><label for="selYear">Academic year</label><select id="selYear" class="form-select"></select></div>  
+      <div class="col-12 col-lg-auto"><button class="btn uk-btn-gold w-100" type="submit">Show my kit →</button></div>  
+    </form>  
+  </section>  
+</header>  <main>  
+<!-- FACULTIES -->  
+<section id="faculties" class="container uk-section">  
+  <div class="d-flex justify-content-between align-items-end mb-3">  
+    <div><h2>Shop by faculty</h2><p class="uk-muted mb-0">Every department of these faculties is covered.</p></div>  
+    <button class="btn uk-btn-light" id="allFaculties">All faculties</button>  
+  </div>  
+  <div class="row g-3" id="facultyGrid"></div>  
+</section>  <!-- KIT -->  <section id="kit" class="container uk-section">  
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">  
+    <div><p class="uk-eyebrow dark">Picked for your profile</p><h2 id="kitTitle">Your Year 2 kit</h2><p class="uk-muted mb-0" id="kitSub"></p></div>  
+    <div class="d-flex gap-2"><button class="btn uk-btn-light" id="changeProfile">Change profile</button><button class="btn uk-btn-navy" id="addKit">Add whole kit to cart</button></div>  
+  </div>  
+  <div class="row g-3" id="kitGrid"></div>  
+</section>  <!-- ESSENTIALS -->  <section id="essentials" class="container uk-section">  
+  <div class="d-flex justify-content-between align-items-end mb-3">  
+    <div><h2>Everyday essentials</h2><p class="uk-muted mb-0">The basics every student needs, whatever the faculty.</p></div>  
+    <button class="btn uk-btn-light" id="shopEss">Shop essentials</button>  
+  </div>  
+  <div class="row g-3" id="essGrid"></div>  
+</section>  <!-- BENEFITS -->  <section class="container uk-section">  
+  <div class="row g-4 align-items-center">  
+    <div class="col-lg-4">  
+      <h2>Organised the way your degree is.</h2>  
+      <p class="uk-muted">Products are sorted by university, faculty, department and academic year — so the catalogue narrows to what your course actually uses.</p>  
+      <div class="uk-path"><span>University</span><i>→</i><span>Faculty</span><i>→</i><span>Department</span><i>→</i><span>Academic year</span><i>→</i><span class="on">Your products</span></div>  
+    </div>  
+    <div class="col-lg-8"><div class="row g-3">  
+      <div class="col-md-6"><div class="uk-benefit"><span>✓</span><div><b>Specialised tools, found fast</b><p>No more hunting for the exact item your course list names.</p></div></div></div>  
+      <div class="col-md-6"><div class="uk-benefit"><span>✓</span><div><b>One store, not ten</b><p>Everything for your major in one place instead of scattered shops.</p></div></div></div>  
+      <div class="col-md-6"><div class="uk-benefit"><span>✓</span><div><b>Know what you need</b><p>Kits are matched to your department and year, so you buy the right thing.</p></div></div></div>  
+      <div class="col-md-6"><div class="uk-benefit"><span>✓</span><div><b>Compare price &amp; quality</b><p>Side-by-side specs, ratings and stock before you order.</p></div></div></div>  
+    </div></div>  
+  </div>  
+</section>  <!-- HOW IT WORKS -->  <section class="container uk-section">  
+  <h2 class="mb-3">How it works</h2>  
+  <div class="row g-3">  
+    <div class="col-md-4"><div class="uk-step"><span>1</span><b>Set your academic profile</b><p>University, faculty, department and year — once.</p></div></div>  
+    <div class="col-md-4"><div class="uk-step"><span>2</span><b>Get your kit list</b><p>See exactly what your courses need, with specs and ratings.</p></div></div>  
+    <div class="col-md-4"><div class="uk-step"><span>3</span><b>Order in one checkout</b><p>Track the order until it reaches you.</p></div></div>  
+  </div>  
+</section>  
+</main>  <!-- FOOTER -->  <footer class="uk-footer">  
+  <div class="container">  
+    <div class="row g-4">  
+      <div class="col-lg-5"><a class="uk-logo text-white text-decoration-none" href="#home"><span class="uk-logo-mark">🎓</span>UniKit</a><p class="mt-3">Every tool your degree asks for — sorted by university, faculty, department and year.</p></div>  
+      <div class="col-6 col-lg-3"><h6>Faculties</h6><ul id="footFac"></ul></div>  
+      <div class="col-6 col-lg-2"><h6>Help</h6><ul><li><a href="#" data-bs-toggle="offcanvas" data-bs-target="#cartPanel">Track an order</a></li><li><a href="#" data-msg="Delivery to campus: 2–4 working days.">Delivery to campus</a></li><li><a href="#" data-msg="Free returns within 14 days.">Returns</a></li><li><a href="mailto:hello@unikit.example">Contact us</a></li></ul></div>  
+      <div class="col-6 col-lg-2"><h6>Company</h6><ul><li><a href="#" data-msg="UniKit is built by students, for students.">About</a></li><li><a href="#" data-msg="Seller sign-up opens soon.">Sell with us</a></li><li><a href="#" data-msg="Ambassador programme opens soon.">Student ambassadors</a></li><li><a href="#" data-msg="Terms &amp; privacy page coming soon.">Terms &amp; privacy</a></li></ul></div>  
+    </div>  
+    <div class="uk-foot-bottom"><span>© 2026 UniKit</span><span>Made for university students</span></div>  
+  </div>  
+</footer>  <!-- CART / WISHLIST PANELS -->  <div class="offcanvas offcanvas-end" id="cartPanel"><div class="offcanvas-header"><h5 class="mb-0">Your cart</h5><button class="btn-close" data-bs-dismiss="offcanvas"></button></div><div class="offcanvas-body d-flex flex-column" id="cartBody"></div></div>  
+<div class="offcanvas offcanvas-end" id="wishPanel"><div class="offcanvas-header"><h5 class="mb-0">Wishlist</h5><button class="btn-close" data-bs-dismiss="offcanvas"></button></div><div class="offcanvas-body" id="wishBody"></div></div>  
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="toast" class="toast uk-toast" role="status"><div class="toast-body" id="toastMsg"></div></div></div>  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">  
+</script>  <script src="data/engineering.js"></script>  <script src="data/pharmacy.js"></script>  <script src="data/computer-science.js"></script>  <script src="data/applied-arts.js"></script>  <script src="data/fine-arts.js"></script>  <script src="data/law.js"></script>  <script src="data/mis.js"></script>  <script type="module" src="js/pages/index.js"></script>  </body>  
+</html>
