@@ -4,14 +4,64 @@
   Parts: Contact · delivery · payment · place order
   Its JavaScript: js/pages/checkout.js
 -->
+
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=\, initial-scale=1.0">
-  <title>Document</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | UniKit</title>
+  <link rel="stylesheet" href="css/unikit-bootstrap.css">
+  <link rel="stylesheet" href="css/unikit-custom.css">
 </head>
 <body>
-  
+
+  <main class="container py-4">
+    <h1 class="mb-4">Checkout</h1>
+    <div id="summary" class="card p-3 mb-3"></div>
+
+    <form id="checkout-form" class="card p-3">
+      <div class="mb-3">
+        <label for="name" class="form-label">Full name</label>
+        <input id="name" class="form-control" required type="text" minlength="3" autocomplete="name">
+      </div>
+      <div class="mb-3">
+        <label for="phone" class="form-label">Mobile number</label>
+        <input id="phone" class="form-control" required type="tel" pattern="01[0125][0-9]{8}" title="11 digits, e.g. 01012345678" autocomplete="tel">
+      </div>
+      <div class="mb-3">
+        <label for="address" class="form-label">Address</label>
+        <input id="address" class="form-control" required type="text" minlength="5" autocomplete="street-address">
+      </div>
+      <p>Payment: Cash on delivery</p>
+      <button type="submit" class="btn btn-primary">Place order</button>
+    </form>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="js/shared/helpers.js"></script>
+  <script src="js/shared/storage.js"></script>
+
+  <script src="data/computer-science.js"></script>
+  <script src="data/engineering.js"></script>
+  <script src="data/pharmacy.js"></script>
+  <script src="data/applied-arts.js"></script>
+  <script src="data/fine-arts.js"></script>
+  <script src="data/law.js"></script>
+  <script src="data/mis.js"></script>
+  <script src="data/essentials.js"></script>
+
+  <script src="js/shared/catalog-service.js"></script>
+  <script src="js/shared/account-service.js"></script>
+  <script src="js/shared/cart-service.js"></script>
+  <script src="js/shared/product-service.js"></script>
+  <script src="js/shared/product-card.js"></script>
+  <script src="js/shared/header-footer.js"></script>
+
+  <script src="js/pages/checkout.js"></script>
 </body>
 </html>
