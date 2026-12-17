@@ -19,13 +19,20 @@
 // js/shared/cart-service.js — Person 5 (السلة)
 // أسماء الدوال مؤقتة لحد ما نراجع docs/TEAM-PLAN.md
 
+
+// بترجع كل المنتجات اللي في السلة
+
+// js/shared/cart-service.js — Person 5 (السلة)
+// أسماء الدوال مؤقتة لحد ما نراجع docs/TEAM-PLAN.md
+
 const CART_KEY = 'unikit_cart';
 
 // بترجع كل المنتجات اللي في السلة
 function getCart() {
   try {
     const items = JSON.parse(localStorage.getItem(CART_KEY));
-    return Array.isArray(items) ? items : [];
+    // بنشيل أي منتج فاضي اتحفظ قبل كده
+    return Array.isArray(items) ? items.filter(item => item.id) : [];
   } catch (error) {
     return [];
   }
@@ -37,6 +44,9 @@ function saveCart(items) {
 
 // product = { id, name, price, image }
 function addToCart(product, qty = 1) {
+  // لازم المنتج كله، مش رقمه بس
+  if (!product || !product.id) return false;
+
   const items = getCart();
   const found = items.find(item => item.id === product.id);
 
@@ -52,6 +62,7 @@ function addToCart(product, qty = 1) {
     });
   }
   saveCart(items);
+  return true;
 }
 
 function updateQty(id, qty) {
@@ -73,6 +84,11 @@ function clearCart() {
 // للعداد اللي في الـ header
 function getCartCount() {
   return getCart().reduce((sum, item) => sum + item.qty, 0);
+}
+
+// faculty.js بينادي العداد بالاسم ده
+function cartCount() {
+  return getCartCount();
 }
 
 function getCartTotal() {

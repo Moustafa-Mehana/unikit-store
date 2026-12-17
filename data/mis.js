@@ -15,6 +15,14 @@
  * Sample data: names, prices, stock and ratings are placeholders.
  */
 
+/*
+ * MIS — faculty info + its products
+ * Owner: Person 5
+ *
+ * Photos go in img/products/mis/
+ * Sample data: names, prices, stock and ratings are placeholders.
+ */
+
 const misData = {
   "id": "mis",
   "name": "Management Information Systems",
@@ -31,7 +39,6 @@ const misData = {
       "id": "mis-01",
       "name": "Database Systems textbook",
       "department": "Information Systems",
-      "year": 2,
       "price": 350,
       "stock": 12,
       "rating": 4.6,
@@ -46,7 +53,6 @@ const misData = {
       "id": "mis-02",
       "name": "Systems Analysis and Design book",
       "department": "Information Systems",
-      "year": 3,
       "price": 320,
       "stock": 8,
       "rating": 4.4,
@@ -61,7 +67,6 @@ const misData = {
       "id": "mis-03",
       "name": "Accounting Principles book",
       "department": "Business",
-      "year": 1,
       "price": 280,
       "stock": 15,
       "rating": 4.3,
@@ -76,7 +81,6 @@ const misData = {
       "id": "mis-04",
       "name": "Financial calculator",
       "department": "Business",
-      "year": 2,
       "price": 650,
       "stock": 6,
       "rating": 4.7,
@@ -91,7 +95,6 @@ const misData = {
       "id": "mis-05",
       "name": "Flash drive 64GB",
       "department": "Information Systems",
-      "year": 1,
       "price": 220,
       "stock": 30,
       "rating": 4.5,
@@ -107,7 +110,6 @@ const misData = {
       "id": "mis-06",
       "name": "Wireless mouse",
       "department": "Information Systems",
-      "year": 1,
       "price": 250,
       "stock": 20,
       "rating": 4.2,
@@ -122,7 +124,6 @@ const misData = {
       "id": "mis-07",
       "name": "Laptop stand",
       "department": "Business",
-      "year": 2,
       "price": 400,
       "stock": 4,
       "rating": 4.1,
@@ -137,7 +138,6 @@ const misData = {
       "id": "mis-08",
       "name": "Project notebook",
       "department": "Business",
-      "year": 1,
       "price": 75,
       "stock": 0,
       "rating": 4.0,
