@@ -1,6 +1,6 @@
 const CS_IMG = 'asset/Faculty.product/CS/';
 
-const computerScience = {
+export const computerScience = {
   id: 'computer-science',
   name: 'Computer Science',
   tagline: 'Code • Create • Innovate',
@@ -9,8 +9,8 @@ const computerScience = {
   departments: [
     'Software Engineering',
     'Information Systems',
-    'AI',
-    'Networks'
+    'Artificial Intelligence',
+    'Networks & Security'
   ],
 
   icon: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
@@ -46,7 +46,7 @@ const computerScience = {
       id: 'cs-02',
       faculty: 'computer-science',
       name: 'ESP32 Development Board',
-      department: 'AI',
+      department: 'Artificial Intelligence',
       price: 450,
       stock: 15,
       rating: 4.7,
@@ -78,7 +78,7 @@ const computerScience = {
       id: 'cs-04',
       faculty: 'computer-science',
       name: 'Arduino Inventor Kit',
-      department: 'AI',
+      department: 'Artificial Intelligence',
       price: 1000,
       stock: 5,
       rating: 4.7,
@@ -112,7 +112,7 @@ const computerScience = {
       id: 'cs-06',
       faculty: 'computer-science',
       name: 'OLED Display Module',
-      department: 'AI',
+      department: 'Artificial Intelligence',
       price: 350,
       stock: 18,
       rating: 4.6,
@@ -144,7 +144,7 @@ const computerScience = {
       id: 'cs-08',
       faculty: 'computer-science',
       name: 'Mini Speaker',
-      department: 'Networks',
+      department: 'Networks & Security',
       price: 180,
       stock: 0,
       rating: 4.3,

@@ -2,59 +2,115 @@
  * Script of checkout.html — Checkout
  * Owner: Person 5
  *
- * What goes here: everything that makes checkout.html work
- * (Contact · delivery · payment · place order).
- * Uses the shared files in js/shared/ — never another page file.
+ * 1. fills the name, phone and email from the account
+ * 2. pickup / home delivery, card / cash → shows the right fields
+ * 3. "Your order" box with the totals
+ * 4. checks the form, places the order, goes to My orders
+ *
  */
-// js/pages/checkout.js — Person 5 (صفحة الدفع بس)
 
-const form = document.getElementById('checkout-form');
-const summary = document.getElementById('summary');
+import { requireLogin, currentUser } from '../shared/account-service.js';
+import { getCart, getCartTotal, getDiscount, deliveryFee, placeOrder } from '../shared/cart-service.js';
 
-function safeText(value) {
-  const div = document.createElement('div');
-  div.textContent = value;
-  return div.innerHTML;
+// not logged in → log in first.  Empty cart → back to the cart.
+requireLogin();
+if (getCart().length === 0) {
+  window.location.href = 'cart.html';
 }
 
 function money(value) {
-  return value.toFixed(2) + ' EGP';
+  return 'EGP ' + value.toLocaleString();
 }
 
-function renderSummary() {
-  const items = getCart();
-
-  // لو السلة فاضية ارجع لصفحة السلة
-  if (items.length === 0) {
-    location.href = 'cart.html';
-    return;
-  }
-
-  summary.innerHTML = items.map(item => `
-    <div class="d-flex justify-content-between">
-      <span>${safeText(item.name)} × ${item.qty}</span>
-      <span>${money(item.price * item.qty)}</span>
-    </div>`).join('') + `
-    <hr>
-    <strong>Total: ${money(getCartTotal())}</strong>`;
+// the text inside an input
+function value(id) {
+  return document.getElementById(id).value.trim();
 }
 
-form.addEventListener('submit', event => {
-  event.preventDefault();
+// the radio button that is chosen: "pickup" / "home", "card" / "cash"
+function chosen(name) {
+  return document.querySelector(`input[name="${name}"]:checked`).value;
+}
 
-  const customer = {
-    name: form.elements['name'].value.trim(),
-    phone: form.elements['phone'].value.trim(),
-    address: form.elements['address'].value.trim()
-  };
+/* ---------- 1. Fill from the account ---------- */
+const user = currentUser();
+if (user) {
+  document.getElementById('c-name').value = user.name;
+  document.getElementById('c-phone').value = user.phone;
+  document.getElementById('c-email').value = user.email;
+}
+document.getElementById('home-fee').textContent = '2–3 days · ' + money(deliveryFee('home'));
 
-  // المسافات لوحدها مش بيانات
-  if (customer.name.length < 3 || customer.address.length < 5) {
-    alert('Please enter your full name and address.');
-    return;
-  }
+/* ---------- 2. Show the right fields ---------- */
+function showFields() {
+  const home = chosen('method') === 'home';
+  document.getElementById('pickup-field').hidden = home;
+  document.getElementById('address-field').hidden = !home;
+  document.getElementById('card-fields').hidden = chosen('payment') === 'cash';
+  showSummary();
+}
 
-  if (placeOrder(customer)) location.href = 'orders.html';
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+  radio.addEventListener('change', showFields);
 });
 
-renderSummary();
+/* ---------- 3. Your order ---------- */
+function showSummary() {
+  const subtotal = getCartTotal();
+  const delivery = deliveryFee(chosen('method'));
+  const discount = getDiscount();
+
+  document.getElementById('mini-list').innerHTML = getCart().map(item => `
+    <div class="mini-line">
+      <span class="cart-photo"><img src="${item.photo}" alt=""></span>
+      <div>${item.name}<small>Qty ${item.qty}</small></div>
+      <b>${money(item.price * item.qty)}</b>
+    </div>`).join('');
+
+  document.getElementById('subtotal').textContent = money(subtotal);
+  document.getElementById('delivery').textContent = delivery === 0 ? 'Free · campus pickup' : money(delivery);
+  document.getElementById('discount').textContent = '− ' + money(discount);
+  document.getElementById('total').textContent = money(subtotal - discount + delivery);
+}
+
+/* ---------- 4. Check + place the order ---------- */
+// returns the error text, or "" when everything is OK
+function checkForm() {
+  if (value('c-name') === '') return 'Enter your full name.';
+  if (value('c-phone').length < 11) return 'Enter your phone number (11 numbers).';
+  if (!value('c-email').includes('@')) return 'Enter your university email.';
+  if (chosen('method') === 'home' && value('address') === '') return 'Enter your home address.';
+
+  if (chosen('payment') === 'card') {
+    if (value('card-number').length < 16) return 'Enter the 16 numbers of your card.';
+    if (value('card-expiry') === '') return 'Enter the expiry date of your card.';
+    if (value('card-cvv').length < 3) return 'Enter the CVV (3 numbers on the back of the card).';
+  }
+  return '';
+}
+
+document.getElementById('checkout-form').addEventListener('submit', event => {
+  event.preventDefault();
+
+  const msg = document.getElementById('form-msg');
+  const error = checkForm();
+  if (error !== '') {
+    msg.textContent = error;
+    msg.hidden = false;
+    return;
+  }
+
+  const order = placeOrder({
+    name: value('c-name'),
+    phone: value('c-phone'),
+    method: chosen('method'),
+    pickupPoint: value('pickup-point'),
+    address: value('address'),
+    payment: chosen('payment') === 'card' ? 'Card' : 'Cash on delivery'   // the card number is never saved
+  });
+
+  window.location.href = 'orders.html?placed=' + order.id;
+});
+
+/* ---------- Start ---------- */
+showFields();

@@ -1,11 +1,14 @@
 /*
  * Script of signup.html — Sign up
  * Owner: Person 2
- * Uses: js/shared/account-service.js
  *
  * Step 1: make the account.   Step 2: choose university, faculty, department.
  * Already logged in → straight to step 2.
  */
+
+import {
+  UNIVERSITIES, FACULTIES, getFaculty, signUp, isLoggedIn, saveProfile
+} from '../shared/account-service.js';
 
 /* ---------- Go to step 2 ---------- */
 function showStep2() {
@@ -59,7 +62,7 @@ function fillUniversities() {
 function fillFaculties() {
   const box = document.getElementById('faculty-chips');
   FACULTIES.forEach(f => {
-    box.innerHTML += `<label class="chip"><input type="radio" name="faculty" value="${f.id}" onchange="fillDepartments('${f.id}')">${f.name}</label>`;
+    box.innerHTML += `<label class="chip"><input type="radio" name="faculty" value="${f.id}">${f.name}</label>`;
   });
 }
 
@@ -70,6 +73,11 @@ function fillDepartments(facultyId) {
     box.innerHTML += `<label class="chip"><input type="radio" name="department" value="${d}">${d}</label>`;
   });
 }
+
+// a faculty is chosen → show its departments
+document.getElementById('faculty-chips').addEventListener('change', e => {
+  fillDepartments(e.target.value);
+});
 
 // the value of the checked radio button, or '' if none is checked
 function checkedValue(name) {

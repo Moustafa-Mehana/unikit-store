@@ -1,8 +1,9 @@
 /*
  * Script of login.html — Log in
  * Owner: Person 2
- * Uses: js/shared/account-service.js
  */
+
+import { isLoggedIn, logIn } from '../shared/account-service.js';
 
 const form = document.getElementById('login-form');
 const message = document.getElementById('message');

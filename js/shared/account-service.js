@@ -6,8 +6,8 @@
  * Everything is saved in the browser (localStorage). There is no server.
  * (Class project: the password is saved as it is, this is not real security.)
  *
- * Add it to a page with:  <script src="js/shared/account-service.js"></script>
- * then call any function below from your own file.
+ * Use it in your page file with import, for example:
+ *   import { currentUser, logOut } from '../shared/account-service.js';
  *
  *   signUp(name, email, password)      → "" if OK, or the error text
  *   logIn(email, password)             → "" if OK, or the error text
@@ -35,7 +35,7 @@
  */
 
 /* ---------- Lists ---------- */
-const UNIVERSITIES = [
+export const UNIVERSITIES = [
   'Egyptian Russian University',
   'Cairo University',
   'Ain Shams University',
@@ -47,7 +47,7 @@ const UNIVERSITIES = [
   'The British University in Egypt'
 ];
 
-const FACULTIES = [
+export const FACULTIES = [
   { id: 'engineering', name: 'Engineering', short: 'ENG',
     departments: ['Electrical', 'Mechanical', 'Civil', 'Architecture'] },
   { id: 'pharmacy', name: 'Pharmacy', short: 'PHR',
@@ -61,10 +61,10 @@ const FACULTIES = [
   { id: 'law', name: 'Law', short: 'LAW',
     departments: ['Public Law', 'Private Law', 'International Law', 'Criminal Law'] },
   { id: 'mis', name: 'MIS', short: 'MIS',
-    departments: ['Business Information Systems', 'Data Analytics', 'E-Business', 'Accounting Information Systems'] }
+    departments: ['Business Analytics', 'Information Systems', 'Accounting Systems', 'E-Business'] }
 ];
 
-function getFaculty(id) {
+export function getFaculty(id) {
   return FACULTIES.find(f => f.id === id) || null;
 }
 
@@ -92,7 +92,7 @@ function isValidEmail(email) {
 }
 
 /* ---------- Sign up / log in / log out ---------- */
-function signUp(name, email, password) {
+export function signUp(name, email, password) {
   name = name.trim();
   email = email.trim().toLowerCase();
 
@@ -117,7 +117,7 @@ function signUp(name, email, password) {
   return '';
 }
 
-function logIn(email, password) {
+export function logIn(email, password) {
   email = email.trim().toLowerCase();
 
   if (!isValidEmail(email)) return 'Enter a valid email address.';
@@ -130,28 +130,28 @@ function logIn(email, password) {
   return '';
 }
 
-function logOut() {
+export function logOut() {
   localStorage.removeItem('unikit-current');
   window.location.href = 'index.html';
 }
 
-function currentUser() {
+export function currentUser() {
   const email = localStorage.getItem('unikit-current');
   if (!email) return null;
   return getUsers()[email] || null;
 }
 
-function isLoggedIn() {
+export function isLoggedIn() {
   return currentUser() !== null;
 }
 
-function requireLogin() {
+export function requireLogin() {
   if (isLoggedIn()) return true;
   window.location.href = 'login.html';
   return false;
 }
 
-function initials() {
+export function initials() {
   const user = currentUser();
   if (!user) return '';
   const parts = user.name.split(' ');
@@ -161,7 +161,7 @@ function initials() {
 }
 
 /* ---------- Details & password ---------- */
-function updateDetails(name, email, phone) {
+export function updateDetails(name, email, phone) {
   name = name.trim();
   email = email.trim().toLowerCase();
 
@@ -187,7 +187,7 @@ function updateDetails(name, email, phone) {
   return '';
 }
 
-function changePassword(current, newPass) {
+export function changePassword(current, newPass) {
   const user = currentUser();
   if (user.password !== current) return 'Current password is wrong.';
   if (newPass.length < 8) return 'New password needs at least 8 characters.';
@@ -198,18 +198,18 @@ function changePassword(current, newPass) {
 }
 
 /* ---------- Academic profile ---------- */
-function getProfile() {
+export function getProfile() {
   const user = currentUser();
   return user ? user.profile : null;
 }
 
-function saveProfile(university, faculty, department) {
+export function saveProfile(university, faculty, department) {
   const user = currentUser();
   user.profile = { university: university, faculty: faculty, department: department };
   saveCurrentUser(user);
 }
 
-function profileLabel() {
+export function profileLabel() {
   const profile = getProfile();
   if (!profile) return '';
   const faculty = getFaculty(profile.faculty);
@@ -217,13 +217,13 @@ function profileLabel() {
 }
 
 /* ---------- Delivery choice (checkout reads it) ---------- */
-function getDelivery() {
+export function getDelivery() {
   const user = currentUser();
   if (user && user.delivery) return user.delivery;
   return { method: 'pickup', pickupPoint: '' };
 }
 
-function saveDelivery(method, pickupPoint) {
+export function saveDelivery(method, pickupPoint) {
   const user = currentUser();
   user.delivery = { method: method, pickupPoint: pickupPoint };
   saveCurrentUser(user);
@@ -232,20 +232,20 @@ function saveDelivery(method, pickupPoint) {
 /* ---------- Wishlist ----------
    Saved inside the user's account. Each item is a small copy of the product,
    so the wishlist page can show it without asking any other file. */
-function getWishlist() {
+export function getWishlist() {
   const user = currentUser();
   return user ? user.wishlist : [];
 }
 
-function wishlistCount() {
+export function wishlistCount() {
   return getWishlist().length;
 }
 
-function isInWishlist(id) {
+export function isInWishlist(id) {
   return getWishlist().some(item => item.id === id);
 }
 
-function addToWishlist(product) {
+export function addToWishlist(product) {
   if (isInWishlist(product.id)) return;
 
   const user = currentUser();
@@ -262,14 +262,14 @@ function addToWishlist(product) {
   saveCurrentUser(user);
 }
 
-function removeFromWishlist(id) {
+export function removeFromWishlist(id) {
   const user = currentUser();
   user.wishlist = user.wishlist.filter(item => item.id !== id);
   saveCurrentUser(user);
 }
 
 // guests go to log in first
-function toggleWishlist(product) {
+export function toggleWishlist(product) {
   if (!requireLogin()) return false;
 
   if (isInWishlist(product.id)) {
@@ -279,28 +279,3 @@ function toggleWishlist(product) {
   addToWishlist(product);
   return true;
 }
-export {
-  UNIVERSITIES,
-  FACULTIES,
-  getFaculty,
-  signUp,
-  logIn,
-  logOut,
-  currentUser,
-  isLoggedIn,
-  requireLogin,
-  initials,
-  updateDetails,
-  changePassword,
-  getProfile,
-  saveProfile,
-  profileLabel,
-  getDelivery,
-  saveDelivery,
-  getWishlist,
-  wishlistCount,
-  isInWishlist,
-  addToWishlist,
-  removeFromWishlist,
-  toggleWishlist
-};

@@ -1,14 +1,9 @@
 {
-  "ignoreFiles": ["css/unikit-bootstrap.css"],
+  "ignoreFiles": ["css/bootstrap.css", "css/rules.css"],
   "rules": {
-    "color-no-hex": true,
-    "color-named": "never",
-    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"],
+    "function-disallowed-list": ["var"],
     "declaration-property-value-disallowed-list": {
-      "/^(font-size|border-radius|gap|row-gap|column-gap|padding.*|margin.*|letter-spacing|height|min-height|width|min-width|max-width|top|right|bottom|left)$/": ["/(?<![-\\w])\\d*\\.?\\d+(px|rem|em)/"],
-      "font-weight": ["/^(?!(400|500|600|700|800|inherit)$).*/"],
-      "line-height": ["/^(?!(1|1\\.2|1\\.35|1\\.5|inherit)$).*/"],
-      "/^(font-family|box-shadow)$/": ["/^(?!var\\(|inherit$|none$).*/"]
+      "font-weight": ["/^(?!(400|500|600|700|800|inherit)$).*/"]
     }
   }
 }

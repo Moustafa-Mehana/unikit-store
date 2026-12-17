@@ -1,649 +1,295 @@
 /*
- * Script of index.html – Home
+ * Script of index.html — Home
  * Owner: Person 1
  *
  * Hero + profile picker · Shop by faculty · Your kit
- * Everyday essentials · How it works.
+ * Everyday essentials · search · login box in the header.
  *
- * Uses shared files in js/shared/
+ * Uses:
+ *   data/*.js                  the products
+ *   account-service.js         Person 2: user, academic profile, wishlist
+ *   cart-service.js            Person 5: cart
  */
 
+import { essentials } from '../../data/essentials.js';
+import { engineering } from '../../data/engineering.js';
+import { pharmacy } from '../../data/pharmacy.js';
+import { computerScience } from '../../data/computer-science.js';
+import { mis } from '../../data/mis.js';
+// import { appliedArts } from '../../data/applied-arts.js';   ← Person 3
+// import { fineArts } from '../../data/fine-arts.js';         ← Person 3
+// import { law } from '../../data/law.js';                    ← Person 4
 import {
-  UNIVERSITIES,
-  isLoggedIn,
-  currentUser,
-  initials,
-  getProfile,
-  logOut
+  UNIVERSITIES, FACULTIES, getFaculty, currentUser, isLoggedIn, requireLogin, initials,
+  getProfile, saveProfile, profileLabel, wishlistCount, isInWishlist, toggleWishlist
 } from '../shared/account-service.js';
+import { addToCart, getCartCount } from '../shared/cart-service.js';
 
-/* UniKit – front-end logic */
-const $ = (s, r = document) => r.querySelector(s);
-const EGP = n => 'EGP ' + n.toLocaleString('en-US');
+const $ = selector => document.querySelector(selector);
+const money = n => 'EGP ' + n.toLocaleString();
 
-/* Image fallback */
-const tile = (icon, bg = '#e9edf6') =>
-  'data:image/svg+xml;utf8,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="${bg}"/><text x="150" y="190" font-size="130" text-anchor="middle">${icon}</text></svg>`
-  );
-
-const UNIS = UNIVERSITIES;
-
-const FACULTIES = [
-  { id: 'eng', name: 'Engineering', icon: '👷', desc: 'Engineering & electronics tools, measuring and technical drawing', depts: ['Electrical', 'Mechanical', 'Civil'] },
-  { id: 'pha', name: 'Pharmacy', icon: '💊', desc: 'Lab tools, glassware and practical training supplies', depts: ['Pharmaceutics', 'Clinical Pharmacy'] },
-  { id: 'cs', name: 'Computer Science', icon: '💻', desc: 'Computer parts, networking tools, programming and robotics', depts: ['Software Engineering', 'Information Systems', 'AI'] },
-  { id: 'art', name: 'Applied Arts', icon: '📐', desc: 'Design tools, fabrics, raw materials and fabrication tools', depts: ['Graphic Design', 'Interior Design'] },
-  { id: 'fin', name: 'Fine Arts', icon: '🎨', desc: 'Drawing, painting and sculpture tools, art materials', depts: ['Painting', 'Sculpture'] },
-  { id: 'law', name: 'Law', icon: '⚖️', desc: 'Law books, references and document organisers', depts: ['Public Law', 'Private Law'] },
-  { id: 'mis', name: 'MIS', icon: '📊', desc: 'Management, data-analysis, tech and accounting tools', depts: ['Business Information Systems', 'Accounting'] }
-];
-
-const YEARS = [1, 2, 3, 4];
-
-/* name, price, icon, rating, stock */
-const KITS = {
-  cs: [
-    ['Raspberry Pi single-board computer', 3200, '🖥️', 4.8, 'in'],
-    ['ESP32 development board', 450, '📟', 4.7, 'in'],
-    ['Sensor starter kit', 380, '📡', 0, 'low'],
-    ['2.8-inch TFT display', 290, '📺', 0, 'in']
-  ],
-  eng: [
-    ['Digital multimeter', 520, '🔌', 4.6, 'in'],
-    ['Technical drawing set', 310, '📐', 4.5, 'in'],
-    ['Soldering iron kit', 420, '🔧', 0, 'low'],
-    ['Scientific calculator', 480, '🧮', 4.9, 'in']
-  ],
-  pha: [
-    ['Lab coat', 350, '🥼', 4.6, 'in'],
-    ['Glassware set', 640, '🧪', 4.4, 'in'],
-    ['Digital scale', 560, '⚖️', 0, 'low'],
-    ['Safety goggles', 120, '🥽', 0, 'in']
-  ],
-  art: [
-    ['Drafting table set', 890, '📏', 4.5, 'in'],
-    ['Cutting mat A2', 260, '✂️', 0, 'in'],
-    ['Marker set (60)', 740, '🖍️', 4.7, 'low'],
-    ['Fabric sample pack', 330, '🧵', 0, 'in']
-  ],
-  fin: [
-    ['Acrylic paint set', 410, '🎨', 4.7, 'in'],
-    ['Sketchbook A3', 150, '📓', 4.5, 'in'],
-    ['Charcoal & pencil set', 190, '✏️', 0, 'in'],
-    ['Portable easel', 620, '🖼️', 0, 'low']
-  ],
-  law: [
-    ['Civil law reference', 520, '📘', 4.6, 'in'],
-    ['Legal dictionary', 380, '📖', 4.4, 'in'],
-    ['Document organiser', 140, '🗂️', 0, 'in'],
-    ['Case-notes binder', 110, '📒', 0, 'low']
-  ],
-  mis: [
-    ['Financial calculator', 690, '🧮', 4.7, 'in'],
-    ['Statistics textbook', 450, '📗', 4.5, 'in'],
-    ['USB flash drive 64GB', 220, '💾', 0, 'in'],
-    ['Wireless mouse', 260, '🖱️', 0, 'low']
-  ]
+/* ---------- Data ---------- */
+// every faculty's data (from the data/ files).
+// A teammate finishes their data file → remove the // from their import line above and from their line here.
+const READY = {
+  engineering: engineering,
+  pharmacy: pharmacy,
+  'computer-science': computerScience,
+  mis: mis
+  // 'applied-arts': appliedArts,   ← Person 3
+  // 'fine-arts': fineArts,         ← Person 3
+  // law: law                       ← Person 4
 };
 
-const ESS = [
-  ['Laptop backpack', 650, '🎒', 'in'],
-  ['A4 spiral notebooks (pack)', 180, '📚', 'in'],
-  ['Highlighter & marker set', 95, '🖍️', 'in'],
-  ['Ballpoint pen', 25, '🖊️', 'in']
-];
-
-/* ---- IMAGES ---- */
-const IMG = {
-  'cs-0': 'asset/Faculty.product/CS/Kits - SparkFun Electronics/imgi_114_23551-Raspberry-Pi-5-8G-feature_2.jpg',
-  'cs-1': 'asset/Faculty.product/CS/Bluetooth - IoT & Wireless - SparkFun Electronics/imgi_145_DEV-23484-Pro-Micro-ESP32-C3-Feature.jpg',
-  'cs-2': 'asset/Faculty.product/CS/Environmental Sensors - Sensors - SparkFun Electronics/imgi_124_30715-agxrp-pump-sensor-expansion-diy-feature.jpg',
-  'cs-3': 'asset/Faculty.product/CS/Displays - SparkFun Electronics/imgi_125_28380-display-ili9341-touch-32-feature_1.jpg',
-  'ess-0': 'asset/Faculty.product/HOME Page/bag - Google Search/imgi_179_25940NavyBlue01.webp',
-  'ess-1': 'asset/Faculty.product/HOME Page/notebooks - Google Search/imgi_238_Stacked_Notes_Books_12_Colours_2025_Lifestyle_Web_Betsy_Benn_2398bbb8-e3d6-4d8e-b29e-bb2479df2f56.jpg',
-  'ess-2': 'asset/Faculty.product/HOME Page/pen - Google Search/imgi_193_mala-felt-tip-pen-mixed-colours__1464899_pe994842_s5.jpg',
-  'ess-3': 'asset/Faculty.product/HOME Page/pen - Google Search/imgi_197_0_1_1f531c04-a9e1-4bfe-9d21-19fedb7e09ab.jpg'
+// card text + picture of every faculty (ids are the same as FACULTIES in account-service.js)
+const FACULTY_CARDS = {
+  engineering: { desc: 'Lab instruments, power supplies and electrical parts', img: 'asset/faculty.card/5821005649591079604_121.jpg' },
+  pharmacy: { desc: 'Lab tools, glassware and practical training supplies', img: 'asset/faculty.card/5821005649591079601_121.jpg' },
+  'computer-science': { desc: 'Boards, sensors, displays and robotics kits', img: 'asset/faculty.card/5821005649591079600_121.jpg' },
+  'applied-arts': { desc: 'Design tools, fabrics and fabrication tools', img: 'asset/faculty.card/5821005649591079602_121.jpg' },
+  'fine-arts': { desc: 'Drawing, painting and sculpture materials', img: 'asset/faculty.card/5821005649591079599_121.jpg' },
+  law: { desc: 'Law books, references and document organisers', img: 'asset/faculty.card/factuly of law .jpeg' },
+  mis: { desc: 'Laptops, keyboards and accessories for analytics', img: 'asset/faculty.card/5821005649591079605_121.jpg' }
 };
 
-const FAC_IMG = {
-  eng: 'asset/faculty.card/5821005649591079604_121.jpg',
-  pha: 'asset/faculty.card/5821005649591079601_121.jpg',
-  cs: 'asset/faculty.card/5821005649591079600_121.jpg',
-  art: 'asset/faculty.card/5821005649591079602_121.jpg',
-  fin: 'asset/faculty.card/5821005649591079599_121.jpg',
-  law: 'asset/faculty.card/factuly of law .jpeg',
-  mis: 'asset/faculty.card/5821005649591079605_121.jpg'
-};
-
-const facImg = f => FAC_IMG[f.id]
-  ? `<img src="${FAC_IMG[f.id]}" alt="${f.name}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${f.icon}'))">`
-  : f.icon;
-
-/* Build one flat product list */
-const PRODUCTS = [];
-
-Object.entries(KITS).forEach(([fac, list]) => {
-  list.forEach((p, i) => {
-    const id = `${fac}-${i}`;
-
-    PRODUCTS.push({
-      id,
-      fac,
-      name: p[0],
-      price: p[1],
-      icon: p[2],
-      rating: p[3],
-      stock: p[4],
-      img: IMG[id] || ''
-    });
-  });
-});
-
-ESS.forEach((p, i) => {
-  const id = `ess-${i}`;
-
-  PRODUCTS.push({
-    id,
-    fac: 'all',
-    name: p[0],
-    price: p[1],
-    icon: p[2],
-    rating: 0,
-    stock: p[3],
-    img: IMG[id] || ''
-  });
-});
-
-const byId = id => PRODUCTS.find(p => p.id === id);
-const img = p => p.img || tile(p.icon);
-
-/* State */
-const load = (k, d) => {
-  try {
-    return JSON.parse(localStorage.getItem(k)) ?? d;
-  } catch {
-    return d;
-  }
-};
-
-const save = (k, v) => {
-  try {
-    localStorage.setItem(k, JSON.stringify(v));
-  } catch {}
-};
-
-let profile = {
-  uni: UNIS[0],
-  fac: 'cs',
-  dept: 'Software Engineering',
-  year: 2
-};
-
-let cart = load('uk-cart', {});
-let wish = load('uk-wish', []);
-
-const fac = id => FACULTIES.find(f => f.id === id);
-
-/* Saved academic profile */
-const FAC_MAP = {
-  'computer-science': 'cs',
-  engineering: 'eng',
-  pharmacy: 'pha',
-  'applied-arts': 'art',
-  'fine-arts': 'fin',
-  law: 'law',
-  mis: 'mis'
-};
-
-const savedProfile = getProfile();
-
-if (savedProfile && FAC_MAP[savedProfile.faculty]) {
-  const fid = FAC_MAP[savedProfile.faculty];
-  const depts = fac(fid).depts;
-
-  profile = {
-    uni: savedProfile.university || profile.uni,
-    fac: fid,
-    dept: depts.includes(savedProfile.department)
-      ? savedProfile.department
-      : depts[0],
-    year: profile.year
-  };
+// every product on the site in one list (for search)
+let ALL_PRODUCTS = essentials.products;
+for (const id in READY) {
+  ALL_PRODUCTS = ALL_PRODUCTS.concat(READY[id].products);
 }
 
-const short = f => f.id === 'cs' ? 'CS' : f.name;
+const findProduct = id => ALL_PRODUCTS.find(p => p.id === id);
+const facultyUrl = id => 'faculty.html?f=' + id;
 
-const opts = (el, arr, sel, label = x => x) => {
-  el.innerHTML = arr.map(x =>
-    `<option value="${x}" ${x == sel ? 'selected' : ''}>${label(x)}</option>`
-  ).join('');
+/* ---------- The profile used on this page ---------- */
+// logged in with a profile → theirs.  Otherwise → what they pick in the form.
+let profile = getProfile() || {
+  university: UNIVERSITIES[0],
+  faculty: 'computer-science',
+  department: 'Software Engineering'
 };
 
-/* Faculty page links */
-const FACULTY_PAGE_LINKS = {
-  eng: 'engineering',
-  pha: 'pharmacy',
-  cs: 'computer-science',
-  art: 'applied-arts',
-  fin: 'fine-arts',
-  law: 'law',
-  mis: 'mis'
-};
+// the products for a profile: their department first, then the rest of the faculty (4 max)
+function kitFor(p) {
+  const faculty = READY[p.faculty];
+  if (!faculty) return [];
+  const mine = faculty.products.filter(x => x.department === p.department && x.stock > 0);
+  const rest = faculty.products.filter(x => x.department !== p.department && x.stock > 0);
+  return mine.concat(rest).slice(0, 4);
+}
 
-const facultyPageUrl = id =>
-  `faculty.html?f=${FACULTY_PAGE_LINKS[id] || id}`;
-
-/* Toast */
+/* ---------- Small helpers ---------- */
 function toast(msg) {
   $('#toastMsg').textContent = msg;
-  bootstrap.Toast.getOrCreateInstance(
-    $('#toast'),
-    { delay: 2200 }
-  ).show();
+  bootstrap.Toast.getOrCreateInstance($('#toast'), { delay: 2200 }).show();
 }
 
-/* ---------- rendering ---------- */
+function options(select, list, selected, label = x => x) {
+  select.innerHTML = list.map(x =>
+    `<option value="${x}" ${x === selected ? 'selected' : ''}>${label(x)}</option>`).join('');
+}
 
-function productCard(p, yearLabel) {
-  const f = fac(p.fac);
+function stockState(stock) {
+  if (stock === 0) return 'out';
+  if (stock <= 5) return 'low';
+  return 'in';
+}
 
-  const rating = p.rating
-    ? `<span><span class="star">★</span> <b>${p.rating}</b></span>`
-    : '';
+/* ---------- Drawing ---------- */
+function productCard(p) {
+  const faculty = getFaculty(p.faculty);
+  const saved = isLoggedIn() && isInWishlist(p.id);
+  const stock = stockState(p.stock);
+  const stockText = { in: 'In stock', low: 'Low stock', out: 'Out of stock' };
 
   return `
     <div class="col-6 col-lg-3">
       <article class="uk-card uk-prod">
-
         <div class="img">
-          ${yearLabel ? `<span class="uk-yr">${yearLabel}</span>` : ''}
-
-          <button
-            class="uk-heart ${wish.includes(p.id) ? 'on' : ''}"
-            data-wish="${p.id}"
-            aria-label="Wishlist"
-          >
-            ${wish.includes(p.id) ? '♥' : '♡'}
-          </button>
-
-          <img
-            src="${img(p)}"
-            alt="${p.name}"
-            loading="lazy"
-            onerror="this.onerror=null;this.src='${tile(p.icon)}'"
-          >
+          <button class="uk-heart ${saved ? 'on' : ''}" data-wish="${p.id}" aria-label="Wishlist">${saved ? '♥' : '♡'}</button>
+          <img src="${p.photo}" alt="${p.name}" loading="lazy">
         </div>
-
         <div class="body">
           <div class="meta">
-            <span class="uk-pill">${f ? f.name : 'All faculties'}</span>
-            ${rating}
+            <span class="uk-pill">${faculty ? faculty.name : 'All faculties'}</span>
+            ${p.rating ? `<span><span class="star">★</span> <b>${p.rating}</b></span>` : ''}
           </div>
-
           <h3>${p.name}</h3>
-
           <div class="foot">
             <div>
-              <div class="uk-price">${EGP(p.price)}</div>
-              <span class="uk-stock ${p.stock === 'low' ? 'low' : ''}">
-                ${p.stock === 'low' ? 'Low stock' : 'In stock'}
-              </span>
+              <div class="uk-price">${money(p.price)}</div>
+              <span class="uk-stock ${stock === 'in' ? '' : stock}">${stockText[stock]}</span>
             </div>
-
-            <button
-              class="uk-add"
-              data-add="${p.id}"
-              aria-label="Add ${p.name} to cart"
-            >🛒</button>
+            <button class="uk-add" data-add="${p.id}" aria-label="Add ${p.name} to cart" ${stock === 'out' ? 'disabled' : ''}>🛒</button>
           </div>
         </div>
-
       </article>
-    </div>
-  `;
+    </div>`;
 }
 
-function renderFaculties() {
-  $('#facultyGrid').innerHTML =
-    FACULTIES.map(f => `
+function showFaculties() {
+  $('#facultyGrid').innerHTML = FACULTIES.map(f => {
+    const card = FACULTY_CARDS[f.id];
+    return `
       <div class="col-6 col-lg-3">
         <article class="uk-card uk-fac">
-          <div class="art">${facImg(f)}</div>
-
-          <span class="uk-pill">90 products</span>
-
+          <div class="art"><img src="${card.img}" alt="${f.name}" loading="lazy"></div>
+          <span class="uk-pill">${f.departments.length} departments</span>
           <h3>${f.name}</h3>
-          <p>${f.desc}</p>
-
-          <a class="btn" href="${facultyPageUrl(f.id)}">
-            Browse
-          </a>
+          <p>${card.desc}</p>
+          <a class="btn" href="${facultyUrl(f.id)}">Browse</a>
         </article>
+      </div>`;
+  }).join('') + `
+    <div class="col-6 col-lg-3">
+      <div class="uk-soon">
+        <h3>More faculties soon</h3>
+        <p>We’re expanding to more faculties and universities.</p>
+        <button class="btn uk-btn-navy" data-msg="Thanks! We’ll tell you when your faculty is added.">Request your faculty</button>
       </div>
-    `).join('') +
+    </div>`;
 
-    `
-      <div class="col-6 col-lg-3">
-        <div class="uk-soon">
-          <h3>More faculties soon</h3>
-          <p>We’re expanding to more faculties and universities.</p>
-          <button class="btn uk-btn-navy" id="reqFac">
-            Request your faculty
-          </button>
-        </div>
-      </div>
-    `;
-
-  $('#footFac').innerHTML = FACULTIES.map(f => `
-    <li>
-      <a href="${facultyPageUrl(f.id)}">${f.name}</a>
-    </li>
-  `).join('');
+  $('#footFac').innerHTML = FACULTIES
+    .map(f => `<li><a href="${facultyUrl(f.id)}">${f.name}</a></li>`).join('');
 }
 
-function renderKit() {
-  const f = fac(profile.fac);
-  const list = PRODUCTS.filter(p => p.fac === f.id);
+function showKit() {
+  const faculty = getFaculty(profile.faculty);
+  const kit = kitFor(profile);
 
-  $('#kitTitle').textContent = `Your Year ${profile.year} kit`;
-  $('#kitSub').textContent =
-    `${f.name} · ${profile.dept} · ${profile.uni}`;
+  $('#kitSub').textContent = `${faculty.name} · ${profile.department} · ${profile.university}`;
+  $('#addKit').classList.toggle('d-none', kit.length === 0);
+  $('#kitGrid').innerHTML = kit.map(productCard).join('');
+  connectButtons($('#kitGrid'));
 
-  $('#kitGrid').innerHTML =
-    list.map(p => productCard(p, 'Year ' + profile.year)).join('');
-
-  $('#previewYear').textContent =
-    `Your Year ${profile.year} kit`;
-
-  $('#previewText').textContent =
-    `${list.length} items · ${short(f)} · ${profile.dept.replace('Engineering', 'Eng.')}`;
-
-  $('#previewImg').innerHTML =
-    `<img src="${img(list[0])}" alt="${list[0].name}">`;
-
-  const u = currentUser();
-
-  $('#navUni').textContent = u
-    ? u.name
-    : profile.uni;
-
-  $('#navProfile').textContent =
-    `${f.id === 'cs' ? 'CS' : f.name} · Year ${profile.year}`;
-
-  $('#avatar').textContent = u
-    ? initials()
-    : String(profile.uni)
-        .split(' ')
-        .filter(w => /^[A-Z]/.test(w))
-        .map(w => w[0])
-        .join('')
-        .slice(0, 2);
+  $('#previewText').textContent = `${kit.length} items · ${faculty.short} · ${profile.department}`;
+  $('#previewImg').innerHTML = kit.length > 0 ? `<img src="${kit[0].photo}" alt="${kit[0].name}">` : '';
 }
 
-function renderEss() {
-  $('#essGrid').innerHTML =
-    PRODUCTS
-      .filter(p => p.fac === 'all')
-      .map(p => productCard(p))
-      .join('');
+function showEssentials() {
+  $('#essGrid').innerHTML = essentials.products.map(productCard).join('');
+  connectButtons($('#essGrid'));
 }
 
-function renderForm() {
-  opts($('#selUni'), UNIS, profile.uni);
-
-  opts(
-    $('#selFac'),
-    FACULTIES.map(f => f.id),
-    profile.fac,
-    id => fac(id).name
-  );
-
-  fillDepts();
-
-  opts(
-    $('#selYear'),
-    YEARS,
-    profile.year,
-    y => 'Year ' + y
-  );
+function showForm() {
+  options($('#selUni'), UNIVERSITIES, profile.university);
+  options($('#selFac'), FACULTIES.map(f => f.id), profile.faculty, id => getFaculty(id).name);
+  showDepartments();
 }
 
-function fillDepts(sel) {
-  const d = fac($('#selFac').value).depts;
-
-  opts(
-    $('#selDept'),
-    d,
-    sel || (d.includes(profile.dept) ? profile.dept : d[0])
-  );
+function showDepartments() {
+  const departments = getFaculty($('#selFac').value).departments;
+  const selected = departments.includes(profile.department) ? profile.department : departments[0];
+  options($('#selDept'), departments, selected);
 }
 
-function renderCart() {
-  const ids = Object.keys(cart).filter(id => byId(id));
+// cart number, wishlist number, log in / the student
+function showHeader() {
+  const cart = getCartCount();
+  $('#cartCount').textContent = cart;
+  $('#cartCount').classList.toggle('d-none', cart === 0);
 
-  const count = ids.reduce((s, id) => s + cart[id], 0);
+  const loggedIn = isLoggedIn();
+  const wish = loggedIn ? wishlistCount() : 0;
+  $('#wishCount').textContent = wish;
+  $('#wishCount').classList.toggle('d-none', wish === 0);
 
-  const total = ids.reduce(
-    (s, id) => s + cart[id] * byId(id).price,
-    0
-  );
-
-  $('#cartCount').textContent = count;
-
-  $('#cartBody').innerHTML = ids.length
-    ? ids.map(id => {
-        const p = byId(id);
-
-        return `
-          <div class="cart-line">
-            <img src="${img(p)}" alt="">
-
-            <div class="t">
-              ${p.name}
-              <small class="d-block">${EGP(p.price)}</small>
-            </div>
-
-            <div class="qty d-flex align-items-center gap-2">
-              <button data-dec="${id}">−</button>
-              <b>${cart[id]}</b>
-              <button data-add="${id}" data-quiet="1">+</button>
-            </div>
-          </div>
-        `;
-      }).join('') +
-
-      `
-        <div class="mt-auto pt-3">
-          <div class="d-flex justify-content-between fw-bold mb-2">
-            <span>Total</span>
-            <span>${EGP(total)}</span>
-          </div>
-
-          <button class="btn uk-btn-gold w-100" id="checkout">
-            Checkout
-          </button>
-        </div>
-      `
-
-    : `
-      <p class="uk-muted">
-        Your cart is empty. Add tools from your kit to get started.
-      </p>
-    `;
-}
-
-function renderWish() {
-  const validWish = wish.filter(id => byId(id));
-
-  $('#wishCount').textContent = validWish.length;
-  $('#wishCount').classList.toggle('d-none', !validWish.length);
-
-  $('#wishBody').innerHTML = validWish.length
-    ? validWish.map(id => {
-        const p = byId(id);
-
-        return `
-          <div class="cart-line">
-            <img src="${img(p)}" alt="">
-
-            <div class="t">
-              ${p.name}
-              <small class="d-block">${EGP(p.price)}</small>
-            </div>
-
-            <button class="btn btn-sm uk-btn-navy" data-add="${id}">
-              Add
-            </button>
-          </div>
-        `;
-      }).join('')
-
-    : `
-      <p class="uk-muted">
-        Tap the heart on any product to save it here.
-      </p>
-    `;
-}
-
-const renderAll = () => {
-  renderKit();
-  renderEss();
-  renderCart();
-  renderWish();
-};
-
-/* ---------- actions ---------- */
-
-function addToCart(id, quiet) {
-  const product = byId(id);
-  if (!product) return;
-
-  cart[id] = (cart[id] || 0) + 1;
-
-  save('uk-cart', cart);
-  renderCart();
-
-  if (!quiet) {
-    toast(`${product.name} added to cart`);
+  $('#loginLink').classList.toggle('d-none', loggedIn);
+  $('#profileBox').classList.toggle('d-none', !loggedIn);
+  if (loggedIn) {
+    const saved = getProfile();
+    $('#avatar').textContent = initials();
+    $('#navUni').textContent = saved ? saved.university : currentUser().name;
+    $('#navProfile').textContent = profileLabel();
   }
 }
 
-function toggleWish(id) {
-  if (!byId(id)) return;
-
-  wish = wish.includes(id)
-    ? wish.filter(x => x !== id)
-    : [...wish, id];
-
-  save('uk-wish', wish);
-  renderAll();
+function showAll() {
+  showKit();
+  showEssentials();
+  showHeader();
 }
 
-const goKit = () => $('#kit').scrollIntoView();
-
-/* ---------- click events ---------- */
-
-document.addEventListener('click', e => {
-  const t = e.target.closest(
-    '[data-add],[data-dec],[data-wish],[data-msg],#checkout,#reqFac,#allFaculties,#shopEss,#changeProfile,#addKit'
-  );
-
-  if (!t) {
-    if (!e.target.closest('.uk-search')) {
-      $('#searchResults').classList.add('d-none');
-    }
+/* ---------- Actions ---------- */
+function addProduct(id, quiet) {
+  const product = findProduct(id);
+  if (!addToCart(product, 1)) {
+    toast('This item is out of stock');
     return;
   }
+  showHeader();
+  if (!quiet) toast(`${product.name} added to cart`);
+}
 
-  if (t.dataset.msg) {
-    e.preventDefault();
-    toast(t.dataset.msg);
-  }
+function heart(id) {
+  if (!requireLogin()) return;   // guests go to log in first
+  const saved = toggleWishlist(findProduct(id));
+  toast(saved ? 'Saved to your wishlist' : 'Removed from your wishlist');
+  showAll();
+}
 
-  else if (t.dataset.add) {
-    addToCart(t.dataset.add, t.dataset.quiet);
-  }
+// the 🛒 and ♡ buttons inside a box (call it after drawing cards in the box)
+function connectButtons(box) {
+  box.querySelectorAll('[data-add]').forEach(button => {
+    button.addEventListener('click', () => addProduct(button.dataset.add));
+  });
+  box.querySelectorAll('[data-wish]').forEach(button => {
+    button.addEventListener('click', () => heart(button.dataset.wish));
+  });
+}
 
-  else if (t.dataset.dec) {
-    const id = t.dataset.dec;
+// links and buttons that only show a small message
+function connectMessages() {
+  document.querySelectorAll('[data-msg]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      toast(link.dataset.msg);
+    });
+  });
+}
 
-    if (cart[id]) {
-      cart[id]--;
+$('#changeProfile').addEventListener('click', () => {
+  $('#home').scrollIntoView();
+  $('#selUni').focus();
+});
 
-      if (cart[id] <= 0) {
-        delete cart[id];
-      }
-    }
+$('#addKit').addEventListener('click', () => {
+  kitFor(profile).forEach(p => addProduct(p.id, true));
+  toast('Whole kit added to cart');
+});
 
-    save('uk-cart', cart);
-    renderCart();
-  }
-
-  else if (t.dataset.wish) {
-    toggleWish(t.dataset.wish);
-  }
-
-  else if (t.id === 'checkout') {
-    toast('Order placed (demo) — backend needed for real checkout');
-
-    cart = {};
-    save('uk-cart', cart);
-    renderCart();
-  }
-
-  else if (t.id === 'reqFac') {
-    toast('Thanks! We’ll notify you when your faculty is added.');
-  }
-
-  else if (t.id === 'allFaculties') {
-    $('#faculties').scrollIntoView();
-  }
-
-  else if (t.id === 'shopEss') {
-    $('#essentials').scrollIntoView();
-  }
-
-  else if (t.id === 'changeProfile') {
-    $('#home').scrollIntoView();
-    $('#selUni').focus();
-  }
-
-  else if (t.id === 'addKit') {
-    PRODUCTS
-      .filter(p => p.fac === profile.fac)
-      .forEach(p => addToCart(p.id, true));
-
-    toast('Whole kit added to cart');
+// a click outside the search → hide the results
+document.addEventListener('click', e => {
+  if (!$('.uk-search').contains(e.target)) {
+    $('#searchResults').classList.add('d-none');
   }
 });
 
-/* ---------- profile events ---------- */
-
-$('#selFac').addEventListener('change', () => {
-  fillDepts();
-});
+/* ---------- Profile form ---------- */
+$('#selFac').addEventListener('change', showDepartments);
 
 $('#profileForm').addEventListener('submit', e => {
   e.preventDefault();
 
   profile = {
-    uni: $('#selUni').value,
-    fac: $('#selFac').value,
-    dept: $('#selDept').value,
-    year: +$('#selYear').value
+    university: $('#selUni').value,
+    faculty: $('#selFac').value,
+    department: $('#selDept').value
   };
 
-  save('uk-profile', profile);
+  // logged in → save it in the account (the faculty page and My profile use it too)
+  if (isLoggedIn()) {
+    saveProfile(profile.university, profile.faculty, profile.department);
+    toast('Your kit is ready — saved to your profile');
+  } else {
+    toast('Your kit is ready. Log in to save your profile.');
+  }
 
-  renderKit();
-  goKit();
-
-  toast('Your kit is ready');
+  showAll();
+  $('#kit').scrollIntoView();
 });
 
-/* ---------- search ---------- */
-
+/* ---------- Search ---------- */
 $('#searchInput').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase();
   const box = $('#searchResults');
@@ -653,81 +299,27 @@ $('#searchInput').addEventListener('input', e => {
     return;
   }
 
-  const hits = PRODUCTS
-    .filter(p =>
-      (p.name + ' ' + (fac(p.fac)?.name || ''))
-        .toLowerCase()
-        .includes(q)
-    )
-    .slice(0, 8);
+  const hits = ALL_PRODUCTS.filter(p => {
+    const faculty = getFaculty(p.faculty);
+    return (p.name + ' ' + p.department + ' ' + (faculty ? faculty.name : '')).toLowerCase().includes(q);
+  }).slice(0, 8);
 
   box.innerHTML = hits.length
     ? hits.map(p => `
         <div class="r">
-          <img src="${img(p)}" alt="">
+          <img src="${p.photo}" alt="">
+          <span>${p.name}<small>${money(p.price)}</small></span>
+          <button class="btn btn-sm uk-btn-navy" data-add="${p.id}" ${p.stock === 0 ? 'disabled' : ''}>Add</button>
+        </div>`).join('')
+    : '<div class="r">No products found. Try “laptop” or “multimeter”.</div>';
 
-          <span>
-            ${p.name}
-            <small>${EGP(p.price)}</small>
-          </span>
-
-          <button class="btn btn-sm uk-btn-navy" data-add="${p.id}">
-            Add
-          </button>
-        </div>
-      `).join('')
-
-    : `
-      <div class="r">
-        No products found. Try “Arduino” or “lab”.
-      </div>
-    `;
-
+  connectButtons(box);
   box.classList.remove('d-none');
 });
 
-/* ---------- login state ---------- */
-
-const REQUIRE_LOGIN = false;
-
-function updateLoginState() {
-  const loggedIn = isLoggedIn();
-  const user = currentUser();
-
-  const loginLink = $('#loginLink');
-  const profileBox = $('#profileBox');
-
-  if (loginLink) {
-    loginLink.classList.toggle('d-none', loggedIn);
-  }
-
-  if (profileBox) {
-    profileBox.classList.toggle('d-none', !loggedIn);
-  }
-
-  if (loggedIn && user) {
-    $('#navUni').textContent = user.name;
-    $('#avatar').textContent = initials();
-  }
-
-  if (profileBox) {
-    profileBox.onclick = function (e) {
-      e.preventDefault();
-
-      if (confirm('Are you sure you want to log out?')) {
-        logOut();
-      }
-    };
-  }
-}
-
-if (REQUIRE_LOGIN && !isLoggedIn()) {
-  window.location.href = 'login.html';
-}
-
-/* ---------- initialize ---------- */
-
-renderFaculties();
-renderForm();
-renderAll();
-updateLoginState();
+/* ---------- Start ---------- */
+$('#productTotal').textContent = ALL_PRODUCTS.length;
+showFaculties();
+showForm();
+showAll();
+connectMessages();

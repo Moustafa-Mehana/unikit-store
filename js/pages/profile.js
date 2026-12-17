@@ -1,8 +1,13 @@
 /*
  * Script of profile.html — My profile
  * Owner: Person 2
- * Uses: js/shared/account-service.js
  */
+
+import {
+  UNIVERSITIES, FACULTIES, getFaculty, currentUser, initials, updateDetails, changePassword,
+  getProfile, saveProfile, getDelivery, saveDelivery, requireLogin, logOut
+} from '../shared/account-service.js';
+import '../shared/header-footer.js';
 
 /* ---------- Message at the top of a form ---------- */
 // color: 'red' for errors, 'green' for "saved"

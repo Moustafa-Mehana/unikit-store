@@ -34,8 +34,13 @@ unikit/
 ├── orders.html           My orders
 │
 ├── css/
-│   ├── unikit-bootstrap.css    the theme (ready, don't edit)
-│   └── unikit-custom.css       custom parts (ready, add only by the rules)
+│   ├── bootstrap.css      Bootstrap (don't edit)
+│   ├── rules.css          the colors + sizes (Person 1) — copy the values from here, write them by hand (no var())
+│   ├── layout.css         header + footer (Person 1)
+│   ├── main.css           home (Person 1)
+│   ├── account.css        log in, sign up, profile, wishlist, buttons, inputs (Person 2)
+│   ├── faculty-page.css   faculty page + product card (Person 2)
+│   └── shop.css           cart, checkout, orders (Person 5)
 │
 ├── js/
 │   ├── pages/            one file per page (same name as the page)
@@ -119,38 +124,35 @@ The function names for each service are in `docs/TEAM-PLAN.md` section 4.
 
 ---
 
-## 5. Script order on every page
+## 5. Scripts: import / export
 
-Copy this at the bottom of every page, then change only the last line:
+Every page has ONE script, its own page file, with `type="module"`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-<script src="js/shared/helpers.js"></script>
-<script src="js/shared/storage.js"></script>
-
-<script src="data/computer-science.js"></script>
-<script src="data/engineering.js"></script>
-<script src="data/pharmacy.js"></script>
-<script src="data/applied-arts.js"></script>
-<script src="data/fine-arts.js"></script>
-<script src="data/law.js"></script>
-<script src="data/mis.js"></script>
-<script src="data/essentials.js"></script>
-
-<script src="js/shared/catalog-service.js"></script>
-<script src="js/shared/account-service.js"></script>
-<script src="js/shared/cart-service.js"></script>
-<script src="js/shared/product-service.js"></script>
-<script src="js/shared/product-card.js"></script>
-<script src="js/shared/header-footer.js"></script>
-
-<script src="js/pages/cart.js"></script>   <!-- this page's file -->
+<script src="js/bootstrap.js"></script>                   <!-- only if the page uses Bootstrap JS -->
+<script type="module" src="js/pages/cart.js"></script>     <!-- this page's file -->
 ```
 
-Why this order: each file only uses files above it.
+A file shares a function or a data object with `export`:
 
-Data files are `.js` (not `.json`) so pages work by double-click, without a server.
+```js
+export function addToCart(product, qty = 1) { … }      // js/shared/cart-service.js
+export const engineering = { … };                       // data/engineering.js
+```
+
+The page file takes what it needs with `import` (the path starts from the page file):
+
+```js
+import { engineering } from '../../data/engineering.js';
+import { currentUser } from '../shared/account-service.js';
+import { addToCart } from '../shared/cart-service.js';
+import { showCartCount } from '../shared/header-footer.js';   // also draws the header + footer
+```
+
+- A function that is not exported stays private to its file.
+- `onclick="…"` in the HTML can't see module functions → use `addEventListener` (and `data-` attributes on buttons).
+- Modules don't work by double-clicking the .html file. Open the site with **Live Server** in VS Code
+  (or `python -m http.server`).
 
 ---
 
@@ -158,4 +160,4 @@ Data files are `.js` (not `.json`) so pages work by double-click, without a serv
 
 1. Open `docs/RULES.md` (design) and `docs/TEAM-PLAN.md` (your part).
 2. Work only in your files. Need something from another person? Call their service function, don't copy it.
-3. Check CSS before every push: `npm install` once, then `npm run lint`.
+3. Check CSS before every push: `npm install` once, then `npm run lint` (it stops any `var()`).

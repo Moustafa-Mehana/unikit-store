@@ -7,46 +7,40 @@
  *
  * What it does:
  *   0. finds the faculty from the link and fills the page (name, text, photos, departments)
- *   1. shows who is logged in (top right)
+ *   1. (the header and footer are drawn by js/shared/header-footer.js)
  *   2. department filter
  *   3. draws the product cards (Featured / More for your studies)
  *   4. heart button → wishlist,  cart button → cart
  */
 
-/* ---------- 0. Which faculty? ---------- */
-// every faculty that has its data ready (from the data/ files).
-// When a teammate finishes their data file, add their faculty here.
-import {
-  currentUser,
-  getProfile,
-  initials,
-  profileLabel,
-  isInWishlist,
-  requireLogin,
-  toggleWishlist
-} from '../shared/account-service.js';
-const MIS_FACULTY = {
-  ...misData,
-  icon: '<path d="M3 3v18h18M8 17V9M13 17V5M18 17v-3"/>',
-  heroPhotos: misData.products.slice(0, 3).map(p => p.photo),
-  products: misData.products.map((p, i) => ({
-    ...p,
-    faculty: 'mis',
-    reviews: p.reviews || 0,
-    featured: i < 4
-  }))
-};
+import { engineering } from '../../data/engineering.js';
+import { pharmacy } from '../../data/pharmacy.js';
+import { computerScience } from '../../data/computer-science.js';
+import { mis } from '../../data/mis.js';
+// import { appliedArts } from '../../data/applied-arts.js';   ← Person 3
+// import { fineArts } from '../../data/fine-arts.js';         ← Person 3
+// import { law } from '../../data/law.js';                    ← Person 4
+import { requireLogin, getProfile, isInWishlist, toggleWishlist } from '../shared/account-service.js';
+import { addToCart } from '../shared/cart-service.js';
+import { showCartCount } from '../shared/header-footer.js';
 
+/* ---------- 0. Which faculty? ---------- */
+// every faculty's data (from the data/ files).
+// Finished your data file? Remove the // from your import line above and from your line here.
 const ALL_FACULTIES = {
   engineering: engineering,
   pharmacy: pharmacy,
   'computer-science': computerScience,
-  mis: MIS_FACULTY
+  mis: mis
+  // 'applied-arts': appliedArts,   ← Person 3
+  // 'fine-arts': fineArts,         ← Person 3
+  // law: law                       ← Person 4
 };
 
 const params = new URLSearchParams(window.location.search);
-const facultyId = params.get('f') || 'engineering';   // no ?f= in the link → Engineering
-const faculty = ALL_FACULTIES[facultyId];
+const facultyId = params.get('f');
+// no ?f= in the link, or a faculty that is not in the list yet → Engineering
+const faculty = ALL_FACULTIES[facultyId] || ALL_FACULTIES.engineering;
 
 function fillFacultyPage() {
   document.title = faculty.name + ' · UniKit';
@@ -74,59 +68,22 @@ function fillFacultyPage() {
   // one button per department
   faculty.departments.forEach(dep => {
     document.getElementById('dep-list').innerHTML +=
-      `<button type="button" data-dep="${dep}" onclick="selectDepartment(this)">${dep}</button>`;
+      `<button type="button" data-dep="${dep}">${dep}</button>`;
+  });
+
+  // a click on a department button → filter
+  document.querySelectorAll('#dep-list button').forEach(button => {
+    button.addEventListener('click', () => selectDepartment(button));
   });
 
   // yellow color on this faculty in the left menu
   document.querySelector(`.faculty-menu a[data-id="${faculty.id}"]`).classList.add('active');
 }
 
-// faculty whose data is not ready yet → a short message instead of the page
-function showComingSoon() {
-  document.getElementById('crumb-name').textContent = 'Coming soon';
-  document.querySelector('.hero').innerHTML =
-    '<h1 class="hero-title">Coming soon</h1>';
-  document.querySelector('.filters').hidden = true;
-  document.getElementById('products').hidden = true;
-
-  const link = document.querySelector(`.faculty-menu a[data-id="${facultyId}"]`);
-  if (link) link.classList.add('active');
-}
-
 let selectedDepartment = '';   // '' = all departments
 
-/* ---------- 1. Header: who is logged in ---------- */
-function showUser() {
-  const user = currentUser();
-  const box = document.getElementById('user');
-
-  if (!user) {
-    box.href = 'login.html';
-    box.innerHTML = '<span class="user-name">Log in</span>';
-    return;
-  }
-
-  const profile = getProfile();
-  box.href = 'profile.html';
-  box.innerHTML = `
-    <span class="user-circle">${initials()}</span>
-    <span class="user-text">
-      <span class="user-name d-block">${profile ? profile.university : user.name}</span>
-      <span class="user-sub">${profileLabel()}</span>
-    </span>`;
-}
-
-// cartCount() comes from cart-service.js (Person 5) when it is ready
-function showCartCount() {
-  if (typeof cartCount !== 'function') return;
-
-  const count = document.getElementById('cart-count');
-  count.textContent = cartCount();
-  count.hidden = cartCount() === 0;
-}
-
 /* ---------- 2. Filters ---------- */
-// <button data-dep="Civil" onclick="selectDepartment(this)">
+// <button data-dep="Civil">
 function selectDepartment(button) {
   document.querySelectorAll('#dep-list button').forEach(b => b.classList.remove('active'));
   button.classList.add('active');
@@ -146,9 +103,12 @@ function showMyKit() {
   }
 
   const button = document.querySelector(`#dep-list button[data-dep="${profile.department}"]`);
+  if (!button) return;   // no products for this department yet
   selectDepartment(button);
   document.getElementById('products').scrollIntoView();
 }
+
+document.getElementById('my-kit').addEventListener('click', showMyKit);
 
 /* ---------- 3. Product cards ---------- */
 const HEART_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>';
@@ -174,7 +134,7 @@ function productCard(p) {
       <a class="product-photo" href="${link}">
         <img src="${p.photo}" alt="${p.name}">
       </a>
-      <button class="heart ${saved}" onclick="clickHeart('${p.id}', this)" aria-label="Save">${HEART_ICON}</button>
+      <button class="heart ${saved}" data-heart="${p.id}" aria-label="Save">${HEART_ICON}</button>
 
       <div class="product-body">
         <div class="product-meta">
@@ -187,7 +147,7 @@ function productCard(p) {
             <div class="price">EGP ${p.price.toLocaleString()}</div>
             <span class="stock ${stock}">${STOCK_TEXT[stock]}</span>
           </div>
-          <button class="cart-btn" onclick="clickCart('${p.id}')" aria-label="Add to cart" ${disabled}>${CART_ICON}</button>
+          <button class="cart-btn" data-cart="${p.id}" aria-label="Add to cart" ${disabled}>${CART_ICON}</button>
         </div>
       </div>
     </article>`;
@@ -210,6 +170,14 @@ function showProducts() {
 
   fillGrid('featured-grid', products.filter(p => p.featured));
   fillGrid('more-grid', products.filter(p => !p.featured));
+
+  // the buttons of the new cards
+  document.querySelectorAll('#products .heart').forEach(button => {
+    button.addEventListener('click', () => clickHeart(button.dataset.heart, button));
+  });
+  document.querySelectorAll('#products .cart-btn').forEach(button => {
+    button.addEventListener('click', () => clickCart(button.dataset.cart));
+  });
 }
 
 /* ---------- 4. Heart and cart buttons ---------- */
@@ -235,24 +203,17 @@ function clickHeart(id, button) {
   }
 }
 
-// addToCart() comes from cart-service.js (Person 5) when it is ready
+// addToCart() is in cart-service.js (Person 5): it needs the whole product
 function clickCart(id) {
-  if (typeof addToCart !== 'function') {
-    showMessage('The cart is not ready yet.');
-    return;
+  const product = faculty.products.find(p => p.id === id);
+  if (addToCart(product, 1)) {
+    showCartCount();   // the number in the header
+    showMessage('Added to cart');
+  } else {
+    showMessage('This item is out of stock.');
   }
-  addToCart(id, 1);
-  showCartCount();
-  showMessage('Added to cart');
 }
 
 /* ---------- Start ---------- */
-showUser();
-showCartCount();
-
-if (faculty) {
-  fillFacultyPage();
-  showProducts();
-} else {
-  showComingSoon();
-}
+fillFacultyPage();
+showProducts();

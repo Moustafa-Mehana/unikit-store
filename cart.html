@@ -1,3 +1,9 @@
+<!--
+  Cart
+  Owner: Person 5
+  Parts: header · your kit progress · items + quantity · order summary + discount code · footer
+  Its JavaScript: js/pages/cart.js
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,35 +12,64 @@
   <title>Cart | UniKit</title>
   <link rel="stylesheet" href="css/bootstrap.css">
   <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/faculty-page.css">
+  <link rel="stylesheet" href="css/shop.css">
 </head>
-<body>
+<body class="page">
 
-  <main class="container py-4">
-    <h1 class="mb-4">Your cart</h1>
-    <div id="cart-box"></div>
+  <!-- header-footer.js (Person 1) draws the header here -->
+  <div id="site-header"></div>
+
+  <main class="container-page shop">
+    <h1 class="page-title">Your cart <span class="count" id="item-count"></span></h1>
+
+    <div class="shop-grid" id="cart-page">
+      <div>
+        <!-- "3 of 4 items of your kit are in the cart" (filled by cart.js) -->
+        <div class="kit-progress" id="kit-box" hidden></div>
+
+        <!-- one line per product (filled by cart.js) -->
+        <div class="box cart-list" id="cart-list"></div>
+      </div>
+
+      <aside class="box summary">
+        <h2 class="box-title">Order summary</h2>
+        <div class="sum-row"><span id="sub-label">Subtotal</span><span id="subtotal"></span></div>
+        <div class="sum-row"><span>Delivery</span><span id="delivery"></span></div>
+        <div class="sum-row"><span>Student discount</span><span class="green" id="discount"></span></div>
+
+        <form class="code-form" id="code-form" novalidate>
+          <input class="input" id="code" placeholder="Discount code" autocomplete="off">
+          <button type="submit" class="button">Apply</button>
+        </form>
+        <div class="msg" id="code-msg" hidden></div>
+
+        <div class="sum-total"><span>Total</span><span id="total"></span></div>
+        <a href="checkout.html" class="button dark big full">Go to checkout</a>
+        <a href="faculty.html" class="button big full">Continue shopping</a>
+      </aside>
+    </div>
+
+    <!-- shown instead when the cart is empty -->
+    <div class="box empty" id="cart-empty" hidden>
+      <span class="empty-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 6H6"/></svg>
+      </span>
+      <h2 class="box-title">Your cart is empty</h2>
+      <p class="note">Add the tools on your course list and they will show up here.</p>
+      <div class="empty-buttons">
+        <a href="faculty.html" class="button dark">Browse your faculty</a>
+        <a href="wishlist.html" class="button">Open wishlist</a>
+      </div>
+    </div>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <div id="site-footer"></div>
+  <div class="popup-msg" id="popup-msg" hidden></div>
 
-  <script src="js/shared/helpers.js"></script>
-  <script src="js/shared/storage.js"></script>
-
-  <script src="data/computer-science.js"></script>
-  <script src="data/engineering.js"></script>
-  <script src="data/pharmacy.js"></script>
-  <script src="data/applied-arts.js"></script>
-  <script src="data/fine-arts.js"></script>
-  <script src="data/law.js"></script>
-  <script src="data/mis.js"></script>
-  <script src="data/essentials.js"></script>
-
-  <script src="js/shared/catalog-service.js"></script>
-  <script src="js/shared/account-service.js"></script>
-  <script src="js/shared/cart-service.js"></script>
-  <script src="js/shared/product-service.js"></script>
-  <script src="js/shared/product-card.js"></script>
-  <script src="js/shared/header-footer.js"></script>
-
-  <script src="js/pages/cart.js"></script>
+  <!-- cart.js imports everything it needs (import / export) -->
+  <script type="module" src="js/pages/cart.js"></script>
 </body>
 </html>

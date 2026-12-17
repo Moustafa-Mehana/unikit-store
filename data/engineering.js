@@ -11,7 +11,7 @@
 
 const ENG_IMG = 'asset/Faculty.product/engineer/';
 
-const engineering = {
+export const engineering = {
   id: 'engineering',
   name: 'Engineering',
   tagline: 'Innovate • Design • Build',

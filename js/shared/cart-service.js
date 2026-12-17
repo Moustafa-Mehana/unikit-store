@@ -2,129 +2,160 @@
  * js/shared/cart-service.js
  * Owner: Person 5
  *
- * The cart and orders:
- * - add / remove / change quantity
- * - cart count and totals (subtotal, delivery, discount)
- * - place an order
- * - my orders + order status
+ * The cart and the orders. Saved in the browser (localStorage).
+ * Use it in your page file with import, for example:
+ *   import { addToCart, getCartCount } from '../shared/cart-service.js';
  *
- * Other files only call the functions listed for this file in docs/TEAM-PLAN.md section 4.
+ *   addToCart(product, qty)   → true if added (send the whole product, not its id)
+ *   getCart()                 → [ { id, name, price, photo, faculty, department, stock, qty } ]
+ *   updateQty(id, qty)        qty 0 removes it
+ *   removeFromCart(id)
+ *   clearCart()
+ *   getCartCount()            → 3
+ *   getCartTotal()            → the subtotal in EGP
+ *
+ *   applyDiscount(code)       → "" if OK, or the error text   (the code is STUDENT10)
+ *   getDiscount()             → the discount in EGP
+ *   deliveryFee(method)       → "pickup" = 0, "home" = 50
+ *
+ *   placeOrder(details)       → the new order
+ *   getOrders()               → the orders of the student who is logged in
+ *   cancelOrder(id)
  */
-// js/shared/cart-service.js — Person 5 (السلة)
-// أسماء الدوال مؤقتة لحد ما نراجع docs/TEAM-PLAN.md
 
+import { currentUser } from './account-service.js';
 
-
-// بترجع كل المنتجات اللي في السلة
-// js/shared/cart-service.js — Person 5 (السلة)
-// أسماء الدوال مؤقتة لحد ما نراجع docs/TEAM-PLAN.md
-
-
-// بترجع كل المنتجات اللي في السلة
-
-// js/shared/cart-service.js — Person 5 (السلة)
-// أسماء الدوال مؤقتة لحد ما نراجع docs/TEAM-PLAN.md
-
-const CART_KEY = 'unikit_cart';
-
-// بترجع كل المنتجات اللي في السلة
-function getCart() {
-  try {
-    const items = JSON.parse(localStorage.getItem(CART_KEY));
-    // بنشيل أي منتج فاضي اتحفظ قبل كده
-    return Array.isArray(items) ? items.filter(item => item.id) : [];
-  } catch (error) {
-    return [];
-  }
+/* ---------- Cart ---------- */
+export function getCart() {
+  return JSON.parse(localStorage.getItem('unikit-cart')) || [];
 }
 
 function saveCart(items) {
-  localStorage.setItem(CART_KEY, JSON.stringify(items));
+  localStorage.setItem('unikit-cart', JSON.stringify(items));
 }
 
-// product = { id, name, price, image }
-function addToCart(product, qty = 1) {
-  // لازم المنتج كله، مش رقمه بس
-  if (!product || !product.id) return false;
+export function addToCart(product, qty = 1) {
+  if (!product || product.stock === 0) return false;
 
   const items = getCart();
   const found = items.find(item => item.id === product.id);
 
   if (found) {
-    found.qty += qty;
+    found.qty = found.qty + qty;
   } else {
     items.push({
       id: product.id,
       name: product.name,
-      price: Number(product.price),
-      image: product.image || '',
+      price: product.price,
+      photo: product.photo,
+      faculty: product.faculty,
+      department: product.department,
+      stock: product.stock,
       qty: qty
     });
   }
+
   saveCart(items);
   return true;
 }
 
-function updateQty(id, qty) {
-  if (qty < 1) return;
+export function updateQty(id, qty) {
+  if (qty <= 0) {
+    removeFromCart(id);
+    return;
+  }
   const items = getCart();
-  const found = items.find(item => item.id === id);
-  if (found) found.qty = qty;
+  items.find(item => item.id === id).qty = qty;
   saveCart(items);
 }
 
-function removeFromCart(id) {
+export function removeFromCart(id) {
   saveCart(getCart().filter(item => item.id !== id));
 }
 
-function clearCart() {
+export function clearCart() {
   saveCart([]);
+  localStorage.removeItem('unikit-discount');
 }
 
-// للعداد اللي في الـ header
-function getCartCount() {
-  return getCart().reduce((sum, item) => sum + item.qty, 0);
+export function getCartCount() {
+  let count = 0;
+  getCart().forEach(item => { count = count + item.qty; });
+  return count;
 }
 
-// faculty.js بينادي العداد بالاسم ده
-function cartCount() {
-  return getCartCount();
+export function getCartTotal() {
+  let total = 0;
+  getCart().forEach(item => { total = total + item.price * item.qty; });
+  return total;
 }
 
-function getCartTotal() {
-  return getCart().reduce((sum, item) => sum + item.price * item.qty, 0);
+/* ---------- Discount + delivery ---------- */
+// one code: STUDENT10 = 10% off
+export function applyDiscount(code) {
+  if (code.trim().toUpperCase() !== 'STUDENT10') return 'This code is not valid.';
+  localStorage.setItem('unikit-discount', 'yes');
+  return '';
 }
 
-// ---------- الطلبات ----------
-const ORDERS_KEY = 'unikit_orders';
-
-function getOrders() {
-  try {
-    const orders = JSON.parse(localStorage.getItem(ORDERS_KEY));
-    return Array.isArray(orders) ? orders : [];
-  } catch (error) {
-    return [];
-  }
+export function getDiscount() {
+  if (localStorage.getItem('unikit-discount') !== 'yes') return 0;
+  return Math.round(getCartTotal() * 10 / 100);
 }
 
-// customer = { name, phone, address }
-function placeOrder(customer) {
-  const items = getCart();
-  if (items.length === 0) return null;
+export function deliveryFee(method) {
+  if (method === 'home') return 50;
+  return 0;
+}
+
+/* ---------- Orders ---------- */
+function getAllOrders() {
+  return JSON.parse(localStorage.getItem('unikit-orders')) || [];
+}
+
+function saveAllOrders(orders) {
+  localStorage.setItem('unikit-orders', JSON.stringify(orders));
+}
+
+export function getOrders() {
+  const user = currentUser();
+  if (!user) return [];
+  return getAllOrders().filter(order => order.email === user.email);
+}
+
+// details = { name, phone, method, pickupPoint, address, payment }
+export function placeOrder(details) {
+  const subtotal = getCartTotal();
+  const discount = getDiscount();
+  const delivery = deliveryFee(details.method);
 
   const order = {
-    id: Date.now(),
+    id: String(Date.now()).slice(-6),      // a short number like 482913
+    email: currentUser().email,
     date: new Date().toISOString(),
-    customer: customer,
-    items: items,
-    total: getCartTotal(),
-    payment: 'Cash on delivery',
-    status: 'On the way'
+    name: details.name,
+    phone: details.phone,
+    method: details.method,
+    pickupPoint: details.pickupPoint,
+    address: details.address,
+    payment: details.payment,
+    items: getCart(),
+    subtotal: subtotal,
+    discount: discount,
+    delivery: delivery,
+    total: subtotal - discount + delivery,
+    status: 'On the way'                    // On the way · Delivered · Cancelled
   };
 
-  const orders = getOrders();
-  orders.unshift(order); // الأحدث في الأول
-  localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+  const orders = getAllOrders();
+  orders.unshift(order);                    // newest first
+  saveAllOrders(orders);
   clearCart();
   return order;
+}
+
+export function cancelOrder(id) {
+  const orders = getAllOrders();
+  orders.find(order => order.id === id).status = 'Cancelled';
+  saveAllOrders(orders);
 }

@@ -11,7 +11,7 @@
 
 const PHR_IMG = 'asset/Faculty.product/pharmacy/';
 
-const pharmacy = {
+export const pharmacy = {
   id: 'pharmacy',
   name: 'Pharmacy',
   tagline: 'Care today, healthier tomorrow',
