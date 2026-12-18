@@ -13,46 +13,15 @@
   <title>All products — UniKit</title>
   <link rel="stylesheet" href="css/bootstrap.css">
   <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/account.css">
   <link rel="stylesheet" href="css/faculty-page.css">
   <link rel="stylesheet" href="css/catalog.css">
 </head>
 <body class="page">
 
-  <!-- ============ Header (same as the other pages) ============ -->
-  <header class="header">
-    <div class="container-page">
-      <a href="index.html" class="logo">
-        <span class="logo-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        </span>
-        UniKit
-      </a>
-
-      <nav class="top-links">
-        <a href="index.html">Home</a>
-        <a href="faculty.html">Faculties</a>
-        <a href="products.html" class="active">All products</a>
-        <a href="orders.html">Orders</a>
-      </nav>
-
-      <form class="search" action="products.html">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="search" name="q" placeholder="Search tools — lab coat, Arduino, drafting set">
-      </form>
-
-      <a href="wishlist.html" class="icon-link" aria-label="Wishlist">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>
-      </a>
-      <a href="cart.html" class="icon-link" aria-label="Cart">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 6H6"/></svg>
-        <span class="cart-count" id="cart-count" hidden></span>
-      </a>
-
-      <!-- filled by products.js -->
-      <a href="login.html" class="user" id="user"></a>
-    </div>
-  </header>
+  <!-- header-footer.js (Person 1) draws the header here -->
+  <div id="site-header"></div>
 
   <main class="container-page">
 
@@ -199,67 +168,15 @@
     </div>
   </div>
 
-  <!-- ============ Footer (same as the other pages) ============ -->
-  <footer class="footer">
-    <div class="container-page">
-      <div class="footer-cols">
-        <div>
-          <a href="index.html" class="logo">
-            <span class="logo-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-            </span>
-            UniKit
-          </a>
-          <p>Every tool your degree asks for — sorted by<br>university, faculty and department.</p>
-        </div>
-        <div>
-          <h4>Faculties</h4>
-          <a href="faculty.html?f=engineering">Engineering</a>
-          <a href="faculty.html?f=pharmacy">Pharmacy</a>
-          <a href="faculty.html?f=computer-science">Computer Science</a>
-          <a href="faculty.html?f=applied-arts">Applied Arts</a>
-          <a href="faculty.html?f=fine-arts">Fine Arts</a>
-          <a href="faculty.html?f=law">Law</a>
-          <a href="faculty.html?f=mis">MIS</a>
-        </div>
-        <div>
-          <h4>Help</h4>
-          <a href="orders.html">Track an order</a>
-          <a href="#">Delivery to campus</a>
-          <a href="#">Returns</a>
-          <a href="#">Contact us</a>
-        </div>
-        <div>
-          <h4>Company</h4>
-          <a href="#">About</a>
-          <a href="#">Sell with us</a>
-          <a href="#">Student ambassadors</a>
-          <a href="#">Terms &amp; privacy</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 UniKit</span>
-        <span>Made for university students</span>
-      </div>
-    </div>
-  </footer>
+  <!-- header-footer.js (Person 1) draws the footer here -->
+  <div id="site-footer"></div>
 
   <div class="popup-msg" id="popup-msg" hidden></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Bootstrap (the filters become a side panel on mobile) -->
+  <script src="js/bootstrap.js"></script>
 
-  <!-- every faculty's data -->
-  <script src="data/engineering.js"></script>
-  <script src="data/pharmacy.js"></script>
-  <script src="data/computer-science.js"></script>
-  <script src="data/applied-arts.js"></script>
-  <script src="data/fine-arts.js"></script>
-  <script src="data/law.js"></script>
-  <script src="data/mis.js"></script>
-
-  <script src="js/shared/catalog-service.js"></script>
-  <script src="js/shared/account-service.js"></script>
-  <script src="js/shared/cart-service.js"></script>
-  <script src="js/pages/products.js"></script>
+  <!-- products.js imports catalog-service.js, the faculties' data and the shared files (import / export) -->
+  <script type="module" src="js/pages/products.js"></script>
 </body>
 </html>

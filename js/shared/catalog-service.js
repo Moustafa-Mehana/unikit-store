@@ -1,24 +1,48 @@
 /*
- * Catalog service — logic only (no product data here)
+ * js/shared/catalog-service.js
  * Owner: Person 4
  *
- * It READS the faculty data files (data/*.js) and gives the pages:
- *   getFaculties()                → the 7 faculties (name, departments, icon, photos, product count…)
- *   findFaculty(id)               → one faculty, or null     (account-service.js already has getFaculty, so this one has another name)
- *   getCatalogProducts()          → every product of every faculty whose data file is ready
- *   getProductsByFaculty(id)      → the products of one faculty
- *   searchProducts(text)          → products matching the words typed
- *   filterProducts(criteria)      → see below
- *   sortProducts(list, how, opt)  → "recommended" | "price-asc" | "price-desc" | "name" | "rating"
- *   getKitProducts(profile)       → products of the student's faculty + department
- *   renderCatalogCard(product)    → card HTML (until product-card.js is ready)
+ * Catalog logic only (no product data here). It reads the faculty data files (data/*.js)
+ * and gives the pages (products.js, and any page that needs the catalog):
+ *
+ *   getFaculties()                      → the 7 faculties (name, departments, icon, photos, product count…)
+ *   findFaculty(id)                     → one faculty, or null   (account-service.js already has getFaculty)
+ *   getCatalogProducts()                → every product of every faculty whose data file is ready
+ *   getProductsByFaculty(id)            → the products of one faculty
+ *   getProductsByDepartment(id, name)   → the products of one department of a faculty
+ *   searchProducts(text)                → products matching the words typed
+ *   filterProducts(criteria)            → see below
+ *   sortProducts(list, how, options)    → "recommended" | "price-asc" | "price-desc" | "name" | "rating"
+ *   getKitProducts(profile)             → products of the student's faculty + department
+ *   renderCatalogCard(product, options) → product card HTML (until product-card.js is ready)
  *
  * filterProducts({ text, faculty, department, year, minPrice, maxPrice, inStockOnly, minRating })
  *   faculty and department can be one value or a list. Every filter that is given must match.
  *   "year" only works when the products have a year field.
  *
- * Load this file AFTER the data files.
+ * Import it:   import { getFaculties, filterProducts } from '../shared/catalog-service.js';
  */
+
+// "import * as" is used because the data file of a faculty that is not finished yet
+// (applied-arts, fine-arts) has no export: a normal import would stop the whole page.
+import * as engineeringData from '../../data/engineering.js';
+import * as pharmacyData from '../../data/pharmacy.js';
+import * as computerScienceData from '../../data/computer-science.js';
+import * as appliedArtsData from '../../data/applied-arts.js';
+import * as fineArtsData from '../../data/fine-arts.js';
+import * as lawData from '../../data/law.js';
+import * as misData from '../../data/mis.js';
+
+// the data of every faculty (undefined while its data file has no export)
+const CATALOG_DATA = {
+  'engineering': engineeringData.engineering,
+  'pharmacy': pharmacyData.pharmacy,
+  'computer-science': computerScienceData.computerScience,
+  'applied-arts': appliedArtsData.appliedArts,
+  'fine-arts': fineArtsData.fineArts,
+  'law': lawData.law,
+  'mis': misData.mis
+};
 
 /* ---------- The 7 faculties ---------- */
 const CATALOG_FACULTIES = [
@@ -31,43 +55,28 @@ const CATALOG_FACULTIES = [
   { id: 'mis',              name: 'MIS' }
 ];
 
-const CATALOG_STOCK_TEXT = { in: 'In stock', low: 'Low stock', out: 'Out of stock' };
+export const CATALOG_STOCK_TEXT = { in: 'In stock', low: 'Low stock', out: 'Out of stock' };
 
 const CATALOG_HEART_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>';
 const CATALOG_CART_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 6H6"/></svg>';
 
 /* ---------- Where the data comes from ---------- */
-// The data files are plain `const` objects (const engineering = {...}).
-// If a teammate names their object differently, change ONLY the name in this list.
 function catalogFacultyData(id) {
-  try {
-    switch (id) {
-      case 'engineering':      return typeof engineering !== 'undefined' ? engineering : null;
-      case 'pharmacy':         return typeof pharmacy !== 'undefined' ? pharmacy : null;
-      case 'computer-science': return typeof computerScience !== 'undefined' ? computerScience : null;
-      case 'applied-arts':     return typeof appliedArts !== 'undefined' ? appliedArts : null;
-      case 'fine-arts':        return typeof fineArts !== 'undefined' ? fineArts : null;
-      case 'law':              return typeof law !== 'undefined' ? law : null;
-      case 'mis':              return typeof mis !== 'undefined' ? mis : null;
-    }
-  } catch (error) {
-    // data file not loaded
-  }
-  return null;
+  return CATALOG_DATA[id] || null;
 }
 
 /* ---------- Small helpers ---------- */
-function catalogEscape(text) {
+export function catalogEscape(text) {
   const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   return String(text == null ? '' : text).replace(/[&<>"']/g, c => map[c]);
 }
 
-function catalogPrice(number) {
+export function catalogPrice(number) {
   return 'EGP ' + Number(number || 0).toLocaleString('en-US');
 }
 
 // stock is a number: 0 = out, 1 to 5 = low, more = in stock
-function catalogStockState(stock) {
+export function catalogStockState(stock) {
   if (stock === 0) return 'out';
   if (stock <= 5) return 'low';
   return 'in';
@@ -78,7 +87,7 @@ function catalogHasNumber(value) {
 }
 
 /* ---------- Faculties ---------- */
-function getFaculties() {
+export function getFaculties() {
   return CATALOG_FACULTIES.map(item => {
     const data = catalogFacultyData(item.id);
     const products = data && data.products ? data.products : [];
@@ -96,12 +105,12 @@ function getFaculties() {
   });
 }
 
-function findFaculty(id) {
+export function findFaculty(id) {
   return getFaculties().find(f => f.id === id) || null;
 }
 
 /* ---------- Products ---------- */
-function getCatalogProducts() {
+export function getCatalogProducts() {
   let all = [];
   CATALOG_FACULTIES.forEach(item => {
     const data = catalogFacultyData(item.id);
@@ -112,12 +121,16 @@ function getCatalogProducts() {
   return all;
 }
 
-function getProductsByFaculty(id) {
+export function getProductsByFaculty(id) {
   return getCatalogProducts().filter(p => p.faculty === id);
 }
 
+export function getProductsByDepartment(id, department) {
+  return getProductsByFaculty(id).filter(p => p.department === department);
+}
+
 // every word typed must appear in the name, department, faculty or description
-function searchProducts(text) {
+export function searchProducts(text) {
   const words = String(text || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
   const all = getCatalogProducts();
   if (words.length === 0) return all;
@@ -130,7 +143,7 @@ function searchProducts(text) {
   });
 }
 
-function filterProducts(criteria) {
+export function filterProducts(criteria) {
   const c = criteria || {};
   const faculties = [].concat(c.faculty || []);
   const departments = [].concat(c.department || []);
@@ -148,7 +161,7 @@ function filterProducts(criteria) {
 }
 
 // options.kitIds: ids to show first when sorting by "recommended"
-function sortProducts(list, how, options) {
+export function sortProducts(list, how, options) {
   const items = list.slice();
   const kit = (options && options.kitIds) || [];
 
@@ -170,7 +183,7 @@ function sortProducts(list, how, options) {
 }
 
 // profile = { university, faculty, department } from getProfile() (account-service.js)
-function getKitProducts(profile) {
+export function getKitProducts(profile) {
   if (!profile || !profile.faculty) return [];
   return getCatalogProducts().filter(p =>
     p.faculty === profile.faculty &&
@@ -180,7 +193,7 @@ function getKitProducts(profile) {
 
 /* ---------- Card (used until product-card.js is ready) ---------- */
 // options: { saved: true/false, comparing: true/false }
-function renderCatalogCard(p, options) {
+export function renderCatalogCard(p, options) {
   const opt = options || {};
   const stock = catalogStockState(p.stock);
   const link = 'product.html?id=' + encodeURIComponent(p.id);
