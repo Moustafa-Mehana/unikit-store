@@ -19,7 +19,7 @@ import { computerScience } from '../../data/computer-science.js';
 import { mis } from '../../data/mis.js';
 // import { appliedArts } from '../../data/applied-arts.js';   ← Person 3
 // import { fineArts } from '../../data/fine-arts.js';         ← Person 3
-// import { law } from '../../data/law.js';                    ← Person 4
+import { law } from '../../data/law.js';
 import { requireLogin, getProfile, isInWishlist, toggleWishlist } from '../shared/account-service.js';
 import { addToCart } from '../shared/cart-service.js';
 import { showCartCount } from '../shared/header-footer.js';
@@ -31,10 +31,10 @@ const ALL_FACULTIES = {
   engineering: engineering,
   pharmacy: pharmacy,
   'computer-science': computerScience,
-  mis: mis
+  mis: mis,
+  law: law
   // 'applied-arts': appliedArts,   ← Person 3
   // 'fine-arts': fineArts,         ← Person 3
-  // law: law                       ← Person 4
 };
 
 const params = new URLSearchParams(window.location.search);
