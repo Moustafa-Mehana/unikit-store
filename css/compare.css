@@ -1,0 +1,99 @@
+
+.cmp-page {
+  --cmp-navy: #13284F; --cmp-ink: #0F1B33; --cmp-yellow: #F2B53A; --cmp-bg: #F5F6F8;
+  --cmp-white: #FFFFFF; --cmp-soft: #E9EDF5; --cmp-line: #E3E6EC; --cmp-gray: #5B6475;
+  --cmp-green: #157F3D; --cmp-amber: #8A5A00; --cmp-red: #B42318;
+  background: var(--cmp-bg); color: var(--cmp-ink); font-family: 'Inter', system-ui, sans-serif; padding: 32px 0 64px;
+}
+.cmp-page *, .cmp-page *::before, .cmp-page *::after { box-sizing: border-box; }
+.cmp-container { max-width: 1280px; margin: 0 auto; padding: 0 40px; }
+.cmp-page :focus-visible { outline: 3px solid var(--cmp-yellow); outline-offset: 2px; border-radius: 4px; }
+.cmp-page a { color: var(--cmp-navy); }
+.cmp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.cmp-loading { color: var(--cmp-gray); }
+
+.cmp-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+.cmp-title { font-family: 'Bricolage Grotesque', 'Inter', sans-serif; font-size: 36px; font-weight: 700; margin: 0; }
+.cmp-count { margin: 4px 0 0; color: var(--cmp-gray); }
+.cmp-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.cmp-check { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+
+.cmp-btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: 12px;
+  border: 2px solid transparent; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none;
+}
+.cmp-btn--primary { background: var(--cmp-navy); color: #fff; }
+.cmp-page a.cmp-btn--primary { color: #fff; }
+.cmp-btn--primary:hover { background: var(--cmp-ink); }
+.cmp-btn--outline { background: var(--cmp-white); border-color: var(--cmp-navy); color: var(--cmp-navy); }
+.cmp-btn--outline:hover { background: var(--cmp-soft); }
+.cmp-btn:disabled { background: var(--cmp-soft); border-color: var(--cmp-soft); color: var(--cmp-gray); cursor: not-allowed; }
+
+.cmp-notice { background: #FFF1D6; color: var(--cmp-amber); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+.cmp-notice--success { background: #E3F4EA; color: var(--cmp-green); }
+.cmp-notice--error { background: #FDE8E6; color: var(--cmp-red); }
+
+/* table */
+.cmp-scroll {
+  overflow-x: auto; background: var(--cmp-white); border: 1px solid var(--cmp-line); border-radius: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; min-width: 640px; }
+.cmp-table th, .cmp-table td { padding: 14px 16px; vertical-align: top; text-align: left; border-bottom: 1px solid var(--cmp-line); font-size: 14px; overflow-wrap: anywhere; }
+.cmp-table tbody tr:last-child th, .cmp-table tbody tr:last-child td { border-bottom: 0; }
+.cmp-table tbody th[scope="row"], .cmp-corner {
+  width: 160px; color: var(--cmp-gray); font-weight: 600; background: var(--cmp-white);
+  position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--cmp-line);
+}
+.cmp-corner { z-index: 2; vertical-align: bottom; }
+.cmp-prod { position: relative; min-width: 190px; text-align: center !important; font-weight: 600; }
+.cmp-prod__img { display: block; aspect-ratio: 4 / 3; background: var(--cmp-bg); border-radius: 12px; overflow: hidden; margin: 16px 0 10px; }
+.cmp-prod__img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cmp-prod__name { color: var(--cmp-ink); text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; }
+.cmp-prod__name:hover { text-decoration: underline; }
+.cmp-remove {
+  position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--cmp-line);
+  background: var(--cmp-white); color: var(--cmp-gray); cursor: pointer; line-height: 1;
+}
+.cmp-remove:hover { background: #FDE8E6; color: var(--cmp-red); border-color: var(--cmp-red); }
+
+.cmp-section th { background: var(--cmp-bg); color: var(--cmp-ink); font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; }
+.cmp-table--diff tr.is-diff td { background: #FFF9EA; }
+.cmp-table--diff tr.is-diff th[scope="row"] { box-shadow: inset 4px 0 0 var(--cmp-yellow); }
+.cmp-stars { color: var(--cmp-yellow); letter-spacing: 1px; }
+.cmp-tag { display: inline-block; background: var(--cmp-yellow); color: var(--cmp-ink); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.cmp-stock { font-weight: 600; }
+.cmp-stock--in { color: var(--cmp-green); }
+.cmp-stock--low { color: var(--cmp-amber); }
+.cmp-stock--out { color: var(--cmp-red); }
+.cmp-missing { color: var(--cmp-gray); }
+.cmp-list { margin: 0; padding-left: 18px; }
+.cmp-actions td { text-align: center; }
+.cmp-actions .cmp-btn { width: 100%; }
+.cmp-link { display: inline-block; margin-top: 10px; font-size: 14px; }
+
+/* empty state */
+.cmp-empty { background: var(--cmp-white); border: 1px solid var(--cmp-line); border-radius: 16px; padding: 56px 24px; text-align: center; max-width: 720px; margin: 24px auto; }
+.cmp-empty h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; margin-bottom: 12px; }
+.cmp-empty p { color: var(--cmp-gray); }
+.cmp-steps { display: inline-block; text-align: left; color: var(--cmp-gray); margin: 8px 0 24px; padding-left: 20px; line-height: 1.8; }
+
+/* tablet */
+@media (max-width: 991.98px) {
+  .cmp-container { padding: 0 24px; }
+  .cmp-title { font-size: 30px; }
+}
+
+/* mobile: the table scrolls inside its own box; the label column stays visible */
+@media (max-width: 767.98px) {
+  .cmp-page { padding-top: 20px; }
+  .cmp-container { padding: 0 16px; }
+  .cmp-title { font-size: 26px; }
+  .cmp-table { table-layout: auto; min-width: 0; }
+  .cmp-table th, .cmp-table td { padding: 12px; font-size: 13px; }
+  .cmp-table tbody th[scope="row"], .cmp-corner { width: 96px; min-width: 96px; }
+  .cmp-prod { min-width: 160px; width: 160px; }
+  .cmp-table td { min-width: 160px; }
+  .cmp-tools { width: 100%; }
+  .cmp-tools .cmp-btn { flex: 1; }
+}

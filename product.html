@@ -1,6 +1,30 @@
-<!--
-  Product page (product.html?id=…)
-  Owner: Person 3
-  Parts: Photos · price · add to cart · specs · reviews · questions · related products
-  Its JavaScript: js/pages/product.js
--->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product — UniKit</title>
+  <!-- Keep this link list identical to faculty.html's <head> (same order), then add product-details.css last. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/product-details.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="pd-page" id="main">
+    <div class="pd-container" id="product-root" aria-live="polite">
+      <p class="pd-loading">Loading product…</p>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module" src="js/pages/product.js"></script>
+</body>
+</html>
