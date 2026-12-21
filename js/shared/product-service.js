@@ -1,17 +1,20 @@
-// js/shared/product-service.js  (Person 3)
-// Everything about ONE product: lookup, ratings, reviews, questions/answers and the compare list.
-// No page HTML lives here. Pages import what they need:
-//   import { getCompare, addToCompare } from '../shared/product-service.js';
-//
-// LocalStorage keys (nothing else is ever touched):
-//   unikit.reviews   -> { "<productId>": [ review, ... ] }
-//   unikit.questions -> { "<productId>": [ question, ... ] }
-//   unikit.compare   -> [ "<productId>", ... ]            (max 4, no duplicates)
-//
-// review   = { id, productId, userId, userName, rating (1-5), text, date (ISO) }
-// question = { id, productId, userId, userName, text, date (ISO), answers: [ answer, ... ] }
-// answer   = { id, userId, userName, text, date (ISO) }
-// A question with answers.length === 0 is "pending".
+/*
+ * js/shared/product-service.js
+ * Owner: Person 3
+ *
+ * One product: finding it, its rating, reviews, questions and the compare list.
+ * No page HTML here. Use it in a page file with import:
+ *   import { getCompare, addToCompare } from '../shared/product-service.js';
+ *
+ * Saved in the browser (localStorage):
+ *   unikit.reviews    { "<productId>": [ review, ... ] }
+ *   unikit.questions  { "<productId>": [ question, ... ] }
+ *   unikit.compare    [ "<productId>", ... ]      (max 4, no duplicates)
+ *
+ * review   = { id, productId, userId, userName, rating (1-5), text, date }
+ * question = { id, productId, userId, userName, text, date, answers: [ answer, ... ] }
+ * answer   = { id, userId, userName, text, date }
+ */
 
 import { isLoggedIn, currentUser } from './account-service.js';
 
@@ -34,8 +37,7 @@ export const PLACEHOLDER_IMAGE =
     '</svg>'
   );
 
-// ---------------------------------------------------------------- small helpers
-
+/* ---------- small helpers ---------- */
 /** "EGP 1,250", or "Price coming soon" when the price is not a number yet. */
 export function formatPrice(n) {
   if (typeof n !== 'number' || !Number.isFinite(n)) return 'Price coming soon';
@@ -110,8 +112,7 @@ function getAuthor() {
   return { id: String(user.id || user.email || user.username || name), name: String(name) };
 }
 
-// ---------------------------------------------------------------- product lookup
-
+/* ---------- product lookup ---------- */
 // Faculty files that may hold products. A missing/empty file is skipped, not fatal.
 const FACULTY_FILES = ['computer-science', 'engineering', 'pharmacy', 'applied-arts',
   'fine-arts', 'law', 'mis', 'essentials'];
@@ -166,8 +167,7 @@ export function getFacultyName(product) {
   return facultyNames[id] || id.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
-// ---------------------------------------------------------------- reviews & ratings
-
+/* ---------- reviews & ratings ---------- */
 /** Newest first. Always an array. */
 export function getProductReviews(productId) {
   const id = cleanId(productId);
@@ -244,8 +244,7 @@ export function getRatingBreakdown(id) {
   return out;
 }
 
-// ---------------------------------------------------------------- questions & answers
-
+/* ---------- questions & answers ---------- */
 /** Oldest first. Each question always has an `answers` array. */
 export function getProductQuestions(productId) {
   const id = cleanId(productId);
@@ -300,8 +299,7 @@ export function addProductAnswer(productId, questionId, text) {
   return { ok: true, answer: saved };
 }
 
-// ---------------------------------------------------------------- compare list
-
+/* ---------- compare list ---------- */
 const compareListeners = new Set();
 
 /** Stored compare list: an array of product ID strings (max 4, no duplicates). */
@@ -375,11 +373,4 @@ if (typeof window !== 'undefined' && window.addEventListener) {
   window.addEventListener('storage', (e) => {
     if (e.key === null || e.key === KEYS.compare) notifyCompare();
   });
-
-  // Compatibility bridge for classic-script pages (e.g. products.js) that call
-  // getCompare()/addToCompare()/... as globals. Never overwrites an existing global.
-  const bridge = { getCompare, addToCompare, addToCompareDetailed, removeFromCompare,
-    clearCompare, isCompared, onCompareChange, getRating };
-  window.UniKitProduct = bridge;
-  Object.keys(bridge).forEach((name) => { if (typeof window[name] === 'undefined') window[name] = bridge[name]; });
 }

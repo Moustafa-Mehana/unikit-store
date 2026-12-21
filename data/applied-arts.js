@@ -1,12 +1,17 @@
 
+// the photos are in asset/Faculty.product/ (an empty '' = no photo for this product yet)
+const IMG = 'asset/Faculty.product/';
+
 const PRICE = {
   'aa-01': null, 'aa-02': null, 'aa-03': null, 'aa-04': null,
   'aa-05': null, 'aa-06': null, 'aa-07': null, 'aa-08': null
 };
 
 const PHOTO = {
-  'aa-01': '', 'aa-02': '', 'aa-03': '', 'aa-04': '',
-  'aa-05': '', 'aa-06': '', 'aa-07': '', 'aa-08': ''
+  'aa-01': IMG + "Applied Arts/Pro Arte Brushes _ Jackson's Art/imgi_31_bpawa.jpg", 'aa-02': IMG + "Applied Arts/Table Easels for Artists _ Tabletop Easels _ Jackson's Art/imgi_13_ect5.jpg",
+  'aa-03': IMG + "Applied Arts/Pro Arte Brushes _ Jackson's Art/imgi_334_bpw11.jpg", 'aa-04': IMG + "Applied Arts/Baohong _ Baohong Paper _ Jackson's Art/imgi_12_pbbc2131cp.jpg",
+  'aa-05': IMG + "Applied Arts/Baohong _ Baohong Paper _ Jackson's Art/imgi_19_pbsc914hp.jpg", 'aa-06': IMG + "Applied Arts/Pro Arte Brushes _ Jackson's Art/imgi_35_bp2320_add_1.jpg",
+  'aa-07': IMG + "Applied Arts/Gels _ Gel Mediums _ Jackson's Art/imgi_18_p-liqshm.jpg", 'aa-08': IMG + "Applied Arts/Solvents _ Artist Solvents_ Turpentine, Odourless, Non-Toxic Thinner & More _ Jackson's Art/imgi_19_p-mlbos.jpg"
 };
 
 export const appliedArts = {
@@ -17,7 +22,11 @@ export const appliedArts = {
   departments: ['Graphic Design', 'Interior Design', 'Product Design', 'Textiles'],
   // Placeholder palette icon (same 24x24 stroke style as the other faculties) — swap for the team icon if different.
   icon: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.4c2 0 3.6-1.6 3.6-3.6C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/>',
-  heroPhotos: [], // TODO: add 3 hero image paths like the other faculties
+  heroPhotos: [
+    IMG + "Applied Arts/Pro Arte Brushes _ Jackson's Art/imgi_31_bpawa.jpg",
+    IMG + "Applied Arts/Table Easels for Artists _ Tabletop Easels _ Jackson's Art/imgi_13_ect5.jpg",
+    IMG + "Applied Arts/Baohong _ Baohong Paper _ Jackson's Art/imgi_12_pbbc2131cp.jpg"
+  ],
   products: [
     {
       id: 'aa-01',

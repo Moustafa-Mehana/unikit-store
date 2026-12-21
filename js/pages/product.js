@@ -1,4 +1,12 @@
-// js/pages/product.js  (Person 3) — Product details page: product.html?id=aa-01
+/*
+ * Script of product.html — Product details
+ * Owner: Person 3
+ *
+ * The link says which product to show:   product.html?id=aa-01
+ * Photo, price, stock, Specifications / Reviews / Questions tabs, related products.
+ * Buttons: Add to cart (cart-service.js) · Save (account-service.js) · Compare (product-service.js)
+ */
+
 import { showCartCount } from '../shared/header-footer.js';
 import { addToCart } from '../shared/cart-service.js';
 import { isLoggedIn, toggleWishlist, isInWishlist } from '../shared/account-service.js';
@@ -16,8 +24,7 @@ let product = null;
 let selectedImage = 0;
 let activeTab = 'specs';
 
-// ------------------------------------------------------------------ start
-
+/* ---------- start ---------- */
 init();
 
 async function init() {
@@ -36,8 +43,7 @@ async function init() {
   showCartCount();
 }
 
-// ------------------------------------------------------------------ helpers
-
+/* ---------- helpers ---------- */
 function images() {
   const list = Array.isArray(product.photos) && product.photos.length ? product.photos : [product.photo];
   const clean = list.filter((src) => typeof src === 'string' && src.trim());
@@ -64,8 +70,7 @@ function say(message, type = 'success', html = false) {
 
 function loginLink(text) { return `<a href="login.html">${text}</a>`; }
 
-// ------------------------------------------------------------------ rendering
-
+/* ---------- rendering ---------- */
 function renderNotFound(id) {
   document.title = 'Product not found — UniKit';
   root.innerHTML = `
@@ -84,7 +89,7 @@ function renderPage() {
   root.innerHTML = `
     <nav class="pd-crumbs" aria-label="Breadcrumb">
       <a href="index.html">Home</a><span aria-hidden="true">/</span>
-      <a href="faculty.html?id=${esc(product.faculty)}">${esc(faculty)}</a><span aria-hidden="true">/</span>
+      <a href="faculty.html?f=${esc(product.faculty)}">${esc(faculty)}</a><span aria-hidden="true">/</span>
       <span aria-current="page">${esc(product.name)}</span>
     </nav>
 
@@ -345,8 +350,7 @@ function renderRelated() {
     }).join('')}</div>`;
 }
 
-// ------------------------------------------------------------------ tabs
-
+/* ---------- tabs ---------- */
 function showTab(name) {
   activeTab = name;
   root.querySelectorAll('[data-tab]').forEach((tab) => {
@@ -358,8 +362,7 @@ function showTab(name) {
   ['specs', 'reviews', 'questions'].forEach((n) => { document.getElementById(`panel-${n}`).hidden = n !== name; });
 }
 
-// ------------------------------------------------------------------ events
-
+/* ---------- events ---------- */
 function bindEvents() {
   root.addEventListener('click', onClick);
   root.addEventListener('input', (e) => { if (e.target.id === 'pd-qty') clampQty(); });
@@ -403,8 +406,7 @@ function onTabKeys(e) {
   document.getElementById(`tab-${next}`).focus();
 }
 
-// quantity ------------------------------------------------------------
-
+/* ---------- quantity ---------- */
 function maxQty() { return Math.max(1, getStockStatus(product.stock).available); }
 function currentQty() { const n = parseInt(document.getElementById('pd-qty').value, 10); return Number.isFinite(n) ? n : 1; }
 function setQty(n) { document.getElementById('pd-qty').value = Math.min(maxQty(), Math.max(1, n)); }
@@ -414,8 +416,7 @@ function clampQty() {
   setQty(currentQty());
 }
 
-// actions ----------------------------------------------------------------
-
+/* ---------- actions ---------- */
 function handleAddToCart() {
   const stock = getStockStatus(product.stock);
   const qty = currentQty();
@@ -452,8 +453,7 @@ function handleCompare() {
   say('Could not add this product to compare.', 'error');
 }
 
-// forms ------------------------------------------------------------------
-
+/* ---------- forms ---------- */
 function showErrors(form, errors) {
   form.querySelectorAll('[data-error]').forEach((el) => { el.textContent = errors[el.dataset.error] || ''; });
 }

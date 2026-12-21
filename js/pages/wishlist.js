@@ -6,6 +6,7 @@
 import { getFaculty, getWishlist, removeFromWishlist, requireLogin, logOut } from '../shared/account-service.js';
 import { addToCart } from '../shared/cart-service.js';
 import { showCartCount } from '../shared/header-footer.js';
+import { PLACEHOLDER_IMAGE } from '../shared/product-service.js';
 
 const HEART_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>';
 const CART_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h3l2.7 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L22 6H6"/></svg>';
@@ -19,16 +20,21 @@ function stockState(stock) {
 
 const STOCK_TEXT = { in: 'In stock', low: 'Low stock', out: 'Out of stock' };
 
+// no price yet → "Price coming soon" (and the cart button stays off)
+function hasPrice(p) {
+  return typeof p.price === 'number';
+}
+
 /* ---------- One card (same look as the faculty pages) ---------- */
 function productCard(p) {
   const stock = stockState(p.stock);
   const link = 'product.html?id=' + p.id;
   const faculty = getFaculty(p.faculty) || { name: '' };
-  const disabled = stock === 'out' ? 'disabled' : '';
+  const disabled = stock === 'out' || !hasPrice(p) ? 'disabled' : '';
 
   return `
     <article class="product">
-      <a class="product-photo" href="${link}"><img src="${p.photo}" alt="${p.name}"></a>
+      <a class="product-photo" href="${link}"><img src="${p.photo || PLACEHOLDER_IMAGE}" alt="${p.name}"></a>
       <button class="heart" data-heart="${p.id}" aria-label="Remove">${HEART_ICON}</button>
 
       <div class="product-body">
@@ -39,7 +45,7 @@ function productCard(p) {
         <a class="product-name" href="${link}">${p.name}</a>
         <div class="product-foot">
           <div>
-            <div class="price">EGP ${p.price.toLocaleString()}</div>
+            <div class="price">${hasPrice(p) ? 'EGP ' + p.price.toLocaleString() : 'Price coming soon'}</div>
             <span class="stock ${stock}">${STOCK_TEXT[stock]}</span>
           </div>
           <button class="cart-btn" data-cart="${p.id}" aria-label="Add to cart" ${disabled}>${CART_ICON}</button>

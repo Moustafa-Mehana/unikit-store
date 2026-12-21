@@ -16,17 +16,20 @@ import { engineering } from '../../data/engineering.js';
 import { pharmacy } from '../../data/pharmacy.js';
 import { computerScience } from '../../data/computer-science.js';
 import { mis } from '../../data/mis.js';
-// import { appliedArts } from '../../data/applied-arts.js';   ← Person 3
-// import { fineArts } from '../../data/fine-arts.js';         ← Person 3
+import { appliedArts } from '../../data/applied-arts.js';
+import { fineArts } from '../../data/fine-arts.js';
 // import { law } from '../../data/law.js';                    ← Person 4
 import {
   UNIVERSITIES, FACULTIES, getFaculty, currentUser, isLoggedIn, requireLogin, initials,
   getProfile, saveProfile, profileLabel, wishlistCount, isInWishlist, toggleWishlist
 } from '../shared/account-service.js';
 import { addToCart, getCartCount } from '../shared/cart-service.js';
+import { PLACEHOLDER_IMAGE } from '../shared/product-service.js';
 
 const $ = selector => document.querySelector(selector);
-const money = n => 'EGP ' + n.toLocaleString();
+// a product without a price shows "Price coming soon" and can not be added to the cart
+const hasPrice = p => typeof p.price === 'number';
+const money = n => (typeof n === 'number' ? 'EGP ' + n.toLocaleString() : 'Price coming soon');
 
 /* ---------- Data ---------- */
 // every faculty's data (from the data/ files).
@@ -35,9 +38,9 @@ const READY = {
   engineering: engineering,
   pharmacy: pharmacy,
   'computer-science': computerScience,
-  mis: mis
-  // 'applied-arts': appliedArts,   ← Person 3
-  // 'fine-arts': fineArts,         ← Person 3
+  mis: mis,
+  'applied-arts': appliedArts,
+  'fine-arts': fineArts
   // law: law                       ← Person 4
 };
 
@@ -107,7 +110,7 @@ function productCard(p) {
       <article class="uk-card uk-prod">
         <div class="img">
           <button class="uk-heart ${saved ? 'on' : ''}" data-wish="${p.id}" aria-label="Wishlist">${saved ? '♥' : '♡'}</button>
-          <img src="${p.photo}" alt="${p.name}" loading="lazy">
+          <img src="${p.photo || PLACEHOLDER_IMAGE}" alt="${p.name}" loading="lazy">
         </div>
         <div class="body">
           <div class="meta">
@@ -120,7 +123,7 @@ function productCard(p) {
               <div class="uk-price">${money(p.price)}</div>
               <span class="uk-stock ${stock === 'in' ? '' : stock}">${stockText[stock]}</span>
             </div>
-            <button class="uk-add" data-add="${p.id}" aria-label="Add ${p.name} to cart" ${stock === 'out' ? 'disabled' : ''}>🛒</button>
+            <button class="uk-add" data-add="${p.id}" aria-label="Add ${p.name} to cart" ${stock === 'out' || !hasPrice(p) ? 'disabled' : ''}>🛒</button>
           </div>
         </div>
       </article>
@@ -163,7 +166,7 @@ function showKit() {
   connectButtons($('#kitGrid'));
 
   $('#previewText').textContent = `${kit.length} items · ${faculty.short} · ${profile.department}`;
-  $('#previewImg').innerHTML = kit.length > 0 ? `<img src="${kit[0].photo}" alt="${kit[0].name}">` : '';
+  $('#previewImg').innerHTML = kit.length > 0 ? `<img src="${kit[0].photo || PLACEHOLDER_IMAGE}" alt="${kit[0].name}">` : '';
 }
 
 function showEssentials() {
@@ -214,7 +217,7 @@ function showAll() {
 function addProduct(id, quiet) {
   const product = findProduct(id);
   if (!addToCart(product, 1)) {
-    toast('This item is out of stock');
+    toast(hasPrice(product) ? 'This item is out of stock' : 'The price of this item is not set yet');
     return;
   }
   showHeader();
@@ -307,9 +310,9 @@ $('#searchInput').addEventListener('input', e => {
   box.innerHTML = hits.length
     ? hits.map(p => `
         <div class="r">
-          <img src="${p.photo}" alt="">
+          <img src="${p.photo || PLACEHOLDER_IMAGE}" alt="">
           <span>${p.name}<small>${money(p.price)}</small></span>
-          <button class="btn btn-sm uk-btn-navy" data-add="${p.id}" ${p.stock === 0 ? 'disabled' : ''}>Add</button>
+          <button class="btn btn-sm uk-btn-navy" data-add="${p.id}" ${p.stock === 0 || !hasPrice(p) ? 'disabled' : ''}>Add</button>
         </div>`).join('')
     : '<div class="r">No products found. Try “laptop” or “multimeter”.</div>';
 

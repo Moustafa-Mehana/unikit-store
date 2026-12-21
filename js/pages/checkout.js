@@ -11,6 +11,7 @@
 
 import { requireLogin, currentUser } from '../shared/account-service.js';
 import { getCart, getCartTotal, getDiscount, deliveryFee, placeOrder } from '../shared/cart-service.js';
+import { PLACEHOLDER_IMAGE } from '../shared/product-service.js';
 
 // not logged in → log in first.  Empty cart → back to the cart.
 requireLogin();
@@ -62,7 +63,7 @@ function showSummary() {
 
   document.getElementById('mini-list').innerHTML = getCart().map(item => `
     <div class="mini-line">
-      <span class="cart-photo"><img src="${item.photo}" alt=""></span>
+      <span class="cart-photo"><img src="${item.photo || PLACEHOLDER_IMAGE}" alt=""></span>
       <div>${item.name}<small>Qty ${item.qty}</small></div>
       <b>${money(item.price * item.qty)}</b>
     </div>`).join('');

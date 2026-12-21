@@ -71,8 +71,14 @@ export function catalogEscape(text) {
   return String(text == null ? '' : text).replace(/[&<>"']/g, c => map[c]);
 }
 
+// a product without a price yet shows "Price coming soon" (never EGP 0)
+export function catalogHasPrice(product) {
+  return typeof product.price === 'number';
+}
+
 export function catalogPrice(number) {
-  return 'EGP ' + Number(number || 0).toLocaleString('en-US');
+  if (typeof number !== 'number') return 'Price coming soon';
+  return 'EGP ' + number.toLocaleString('en-US');
 }
 
 // stock is a number: 0 = out, 1 to 5 = low, more = in stock
@@ -152,6 +158,9 @@ export function filterProducts(criteria) {
     if (faculties.length && !faculties.includes(p.faculty)) return false;
     if (departments.length && !departments.includes(p.department)) return false;
     if (c.year && Number(p.year) !== Number(c.year)) return false;
+    if (catalogHasNumber(c.minPrice) || catalogHasNumber(c.maxPrice)) {
+      if (!catalogHasPrice(p)) return false;      // no price → can not be inside a price range
+    }
     if (catalogHasNumber(c.minPrice) && p.price < Number(c.minPrice)) return false;
     if (catalogHasNumber(c.maxPrice) && p.price > Number(c.maxPrice)) return false;
     if (c.inStockOnly && p.stock === 0) return false;
@@ -165,10 +174,14 @@ export function sortProducts(list, how, options) {
   const items = list.slice();
   const kit = (options && options.kitIds) || [];
 
+  // products without a price always go last
+  const low = p => (catalogHasPrice(p) ? p.price : Infinity);
+  const high = p => (catalogHasPrice(p) ? p.price : -Infinity);
+
   if (how === 'price-asc') {
-    items.sort((a, b) => a.price - b.price);
+    items.sort((a, b) => (low(a) === low(b) ? 0 : low(a) < low(b) ? -1 : 1));
   } else if (how === 'price-desc') {
-    items.sort((a, b) => b.price - a.price);
+    items.sort((a, b) => (high(a) === high(b) ? 0 : high(a) > high(b) ? -1 : 1));
   } else if (how === 'name') {
     items.sort((a, b) => a.name.localeCompare(b.name));
   } else if (how === 'rating') {
@@ -218,7 +231,7 @@ export function renderCatalogCard(p, options) {
             <div class="price">${catalogPrice(p.price)}</div>
             <span class="stock ${stock}">${CATALOG_STOCK_TEXT[stock]}</span>
           </div>
-          <button type="button" class="cart-btn" data-action="cart" data-id="${catalogEscape(p.id)}" aria-label="Add to cart" ${stock === 'out' ? 'disabled' : ''}>${CATALOG_CART_ICON}</button>
+          <button type="button" class="cart-btn" data-action="cart" data-id="${catalogEscape(p.id)}" aria-label="Add to cart" ${stock === 'out' || !catalogHasPrice(p) ? 'disabled' : ''}>${CATALOG_CART_ICON}</button>
         </div>
         <button type="button" class="compare-btn ${opt.comparing ? 'on' : ''}" data-action="compare" data-id="${catalogEscape(p.id)}" aria-pressed="${opt.comparing ? 'true' : 'false'}">${opt.comparing ? '✓ Comparing' : '+ Compare'}</button>
       </div>

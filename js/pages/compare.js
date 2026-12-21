@@ -1,4 +1,11 @@
-// js/pages/compare.js  (Person 3) — Compare page: compare.html  or  compare.html?ids=aa-01,fa-01
+/*
+ * Script of compare.html — Compare products
+ * Owner: Person 3
+ *
+ * Shows the products picked with the Compare buttons (up to 4) side by side.
+ * The picked products are kept in product-service.js. A link can pick them too:  compare.html?ids=aa-01,fa-01
+ */
+
 import { showCartCount } from '../shared/header-footer.js';
 import { addToCart } from '../shared/cart-service.js';
 import {
@@ -23,8 +30,7 @@ async function init() {
   showCartCount();
 }
 
-// ------------------------------------------------------------------ URL + saved list
-
+/* ---------- URL + saved list ---------- */
 /**
  * Saved list and ?ids= are merged into ONE list (no duplicates, max 4).
  * Afterwards the URL is rewritten to match the list, so removing a product and refreshing
@@ -54,8 +60,7 @@ function updateUrl(ids) {
   history.replaceState(null, '', url);
 }
 
-// ------------------------------------------------------------------ rendering
-
+/* ---------- rendering ---------- */
 function render() {
   const ids = getCompare().filter((id) => findProduct(id));
   const products = ids.map((id) => findProduct(id));
@@ -158,8 +163,7 @@ function rowHtml(r) {
   return `<tr class="${differs ? 'is-diff' : ''}"><th scope="row">${esc(r.label)}</th>${r.cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
 }
 
-// ------------------------------------------------------------------ events
-
+/* ---------- events ---------- */
 function bindEvents() {
   root.addEventListener('click', (e) => {
     const remove = e.target.closest('[data-remove]');

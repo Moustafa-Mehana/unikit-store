@@ -17,12 +17,13 @@ import { engineering } from '../../data/engineering.js';
 import { pharmacy } from '../../data/pharmacy.js';
 import { computerScience } from '../../data/computer-science.js';
 import { mis } from '../../data/mis.js';
-// import { appliedArts } from '../../data/applied-arts.js';   ← Person 3
-// import { fineArts } from '../../data/fine-arts.js';         ← Person 3
+import { appliedArts } from '../../data/applied-arts.js';
+import { fineArts } from '../../data/fine-arts.js';
 import { law } from '../../data/law.js';
 import { requireLogin, getProfile, isInWishlist, toggleWishlist } from '../shared/account-service.js';
 import { addToCart } from '../shared/cart-service.js';
 import { showCartCount } from '../shared/header-footer.js';
+import { PLACEHOLDER_IMAGE } from '../shared/product-service.js';
 
 /* ---------- 0. Which faculty? ---------- */
 // every faculty's data (from the data/ files).
@@ -32,9 +33,9 @@ const ALL_FACULTIES = {
   pharmacy: pharmacy,
   'computer-science': computerScience,
   mis: mis,
-  law: law
-  // 'applied-arts': appliedArts,   ← Person 3
-  // 'fine-arts': fineArts,         ← Person 3
+  law: law,
+  'applied-arts': appliedArts,
+  'fine-arts': fineArts
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -52,10 +53,16 @@ function fillFacultyPage() {
   document.getElementById('hero-title').textContent = faculty.name;
   document.getElementById('hero-tagline').textContent = faculty.tagline;
   document.getElementById('hero-text').textContent = faculty.description;
-  document.getElementById('hero-photos').innerHTML = `
-    <img class="big" src="${faculty.heroPhotos[0]}" alt="">
-    <img class="small one" src="${faculty.heroPhotos[1]}" alt="">
-    <img class="small two" src="${faculty.heroPhotos[2]}" alt="">`;
+  // the 3 hero photos (hidden until the data file has them)
+  const photos = faculty.heroPhotos.filter(Boolean);
+  const photoBox = document.getElementById('hero-photos');
+  photoBox.hidden = photos.length < 3;
+  if (photos.length >= 3) {
+    photoBox.innerHTML = `
+      <img class="big" src="${photos[0]}" alt="">
+      <img class="small one" src="${photos[1]}" alt="">
+      <img class="small two" src="${photos[2]}" alt="">`;
+  }
 
   // the faculty name in the small texts
   document.querySelectorAll('.faculty-name').forEach(span => {
@@ -123,16 +130,21 @@ function stockState(stock) {
 
 const STOCK_TEXT = { in: 'In stock', low: 'Low stock', out: 'Out of stock' };
 
+// no price yet → "Price coming soon" (and the cart button stays off)
+function hasPrice(p) {
+  return typeof p.price === 'number';
+}
+
 function productCard(p) {
   const stock = stockState(p.stock);
   const link = 'product.html?id=' + p.id;
   const saved = isInWishlist(p.id) ? 'saved' : '';
-  const disabled = stock === 'out' ? 'disabled' : '';
+  const disabled = stock === 'out' || !hasPrice(p) ? 'disabled' : '';
 
   return `
     <article class="product">
       <a class="product-photo" href="${link}">
-        <img src="${p.photo}" alt="${p.name}">
+        <img src="${p.photo || PLACEHOLDER_IMAGE}" alt="${p.name}">
       </a>
       <button class="heart ${saved}" data-heart="${p.id}" aria-label="Save">${HEART_ICON}</button>
 
@@ -144,7 +156,7 @@ function productCard(p) {
         <a class="product-name" href="${link}">${p.name}</a>
         <div class="product-foot">
           <div>
-            <div class="price">EGP ${p.price.toLocaleString()}</div>
+            <div class="price">${hasPrice(p) ? 'EGP ' + p.price.toLocaleString() : 'Price coming soon'}</div>
             <span class="stock ${stock}">${STOCK_TEXT[stock]}</span>
           </div>
           <button class="cart-btn" data-cart="${p.id}" aria-label="Add to cart" ${disabled}>${CART_ICON}</button>
@@ -209,11 +221,21 @@ function clickCart(id) {
   if (addToCart(product, 1)) {
     showCartCount();   // the number in the header
     showMessage('Added to cart');
+  } else if (!hasPrice(product)) {
+    showMessage('The price of this item is not set yet.');
   } else {
     showMessage('This item is out of stock.');
   }
 }
 
 /* ---------- Start ---------- */
+// a photo path that does not load becomes the grey "Image coming soon" picture
+document.addEventListener('error', event => {
+  const img = event.target;
+  if (img.tagName === 'IMG' && img.closest('.product-photo') && img.src !== PLACEHOLDER_IMAGE) {
+    img.src = PLACEHOLDER_IMAGE;
+  }
+}, true);
+
 fillFacultyPage();
 showProducts();

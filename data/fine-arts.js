@@ -1,12 +1,17 @@
 
+// the photos are in asset/Faculty.product/ (an empty '' = no photo for this product yet)
+const IMG = 'asset/Faculty.product/';
+
 const PRICE = {
   'fa-01': null, 'fa-02': null, 'fa-03': null, 'fa-04': null,
   'fa-05': null, 'fa-06': null, 'fa-07': null, 'fa-08': null
 };
 
 const PHOTO = {
-  'fa-01': '', 'fa-02': '', 'fa-03': '', 'fa-04': '',
-  'fa-05': '', 'fa-06': '', 'fa-07': '', 'fa-08': ''
+  'fa-01': IMG + "Fine Arts/Drawing Paper, Pads, and Boards _ BLICK Art Materials/imgi_552_00325-2129-M-4ww.jpg", 'fa-02': '',
+  'fa-03': IMG + "Fine Arts/Drawing Paper, Pads, and Boards _ BLICK Art Materials/imgi_521_01637-group-14-4ww.jpg", 'fa-04': IMG + "Fine Arts/Ceramics and Sculpture _ BLICK Art Materials/imgi_1_20508-7209-4-4ww.jpg",
+  'fa-05': '', 'fa-06': IMG + "Applied Arts/Wooden Palettes _ Jackson's Art/imgi_19_a6636.jpg",
+  'fa-07': IMG + "Fine Arts/Drawing Paper, Pads, and Boards _ BLICK Art Materials/imgi_450_11879-1055-M-4ww.jpg", 'fa-08': IMG + "Fine Arts/Drawing Paper, Pads, and Boards _ BLICK Art Materials/imgi_468_22945-group-4ww.jpg"
 };
 
 export const fineArts = {
@@ -17,7 +22,11 @@ export const fineArts = {
   departments: ['Painting', 'Sculpture', 'Printmaking', 'Ceramics'],
   // Placeholder brush icon (24x24 stroke style) — swap for the team icon if different.
   icon: '<path d="M18.4 2.6a2 2 0 0 1 2.8 2.8L11 15.6 8.4 13z"/><path d="M8 14c-2.2 0-4 1.8-4 4 0 1.7-1 2.5-2 3 3 .5 8 .2 8-4 0-1.1-.9-2-2-3z"/>',
-  heroPhotos: [], // TODO: add 3 hero image paths like the other faculties
+  heroPhotos: [
+    IMG + "Fine Arts/Drawing Paper, Pads, and Boards _ BLICK Art Materials/imgi_552_00325-2129-M-4ww.jpg",
+    IMG + "Fine Arts/Drawing Paper, Pads, and Boards _ BLICK Art Materials/imgi_521_01637-group-14-4ww.jpg",
+    IMG + "Fine Arts/Ceramics and Sculpture _ BLICK Art Materials/imgi_1_20508-7209-4-4ww.jpg"
+  ],
   products: [
     {
       id: 'fa-01',

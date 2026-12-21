@@ -36,6 +36,7 @@ function saveCart(items) {
 
 export function addToCart(product, qty = 1) {
   if (!product || product.stock === 0) return false;
+  if (typeof product.price !== 'number') return false;   // no price yet → not for sale (never EGP 0)
 
   const items = getCart();
   const found = items.find(item => item.id === product.id);

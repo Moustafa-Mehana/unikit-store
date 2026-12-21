@@ -12,19 +12,26 @@ import { engineering } from '../../data/engineering.js';
 import { pharmacy } from '../../data/pharmacy.js';
 import { computerScience } from '../../data/computer-science.js';
 import { mis } from '../../data/mis.js';
+import { law } from '../../data/law.js';
+import { appliedArts } from '../../data/applied-arts.js';
+import { fineArts } from '../../data/fine-arts.js';
 import { getProfile, getFaculty, getDelivery } from '../shared/account-service.js';
 import {
   getCart, addToCart, updateQty, removeFromCart,
   getCartCount, getCartTotal, applyDiscount, getDiscount, deliveryFee
 } from '../shared/cart-service.js';
 import { showCartCount } from '../shared/header-footer.js';
+import { PLACEHOLDER_IMAGE } from '../shared/product-service.js';
 
 // the faculties' data (from the data/ files)
 const CART_FACULTIES = {
   engineering: engineering,
   pharmacy: pharmacy,
   'computer-science': computerScience,
-  mis: mis
+  mis: mis,
+  law: law,
+  'applied-arts': appliedArts,
+  'fine-arts': fineArts
 };
 
 function money(value) {
@@ -45,7 +52,7 @@ function myKit() {
   if (!profile || !CART_FACULTIES[profile.faculty]) return [];
 
   return CART_FACULTIES[profile.faculty].products.filter(p => {
-    return p.department === profile.department && p.stock > 0;
+    return p.department === profile.department && p.stock > 0 && typeof p.price === 'number';
   });
 }
 
@@ -93,7 +100,7 @@ function cartLine(item) {
 
   return `
     <div class="cart-line">
-      <span class="cart-photo"><img src="${item.photo}" alt="${item.name}"></span>
+      <span class="cart-photo"><img src="${item.photo || PLACEHOLDER_IMAGE}" alt="${item.name}"></span>
       <div class="cart-info">
         ${tag}
         <span class="cart-name">${item.name}</span>

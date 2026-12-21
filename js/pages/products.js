@@ -16,14 +16,14 @@
 
 import {
   getFaculties, findFaculty, getCatalogProducts, filterProducts, sortProducts,
-  getKitProducts, renderCatalogCard, catalogEscape
+  getKitProducts, renderCatalogCard, catalogEscape, catalogHasPrice
 } from '../shared/catalog-service.js';
 import { getProfile, isInWishlist, requireLogin, toggleWishlist } from '../shared/account-service.js';
 import { addToCart } from '../shared/cart-service.js';
 import { showCartCount } from '../shared/header-footer.js';
-// product-service.js (Person 3) is not finished yet, so it is imported as a whole:
-// its compare functions are used as soon as they exist, with no change in this file.
-import * as productService from '../shared/product-service.js';
+import {
+  COMPARE_MAX, getCompare, addToCompare, removeFromCompare, clearCompare, onCompareChange
+} from '../shared/product-service.js';
 
 const PAGE_SIZE = 12;               // cards shown at first, and on every "Show more"
 const SORTS = ['recommended', 'price-asc', 'price-desc', 'name', 'rating'];
@@ -197,7 +197,7 @@ function getResults() {
 function drawCard(product) {
   return renderCatalogCard(product, {
     saved: isInWishlist(product.id),
-    comparing: compare.ids().includes(product.id)
+    comparing: getCompare().includes(product.id)
   });
 }
 
@@ -268,50 +268,10 @@ function resetFilters() {
 }
 
 /* ---------- 5. Compare ---------- */
-// Uses Person 3's functions (product-service.js) when they exist.
-// Until then the picked ids are saved in the browser, under the key the team plan uses.
-const compare = {
-  key: 'unikit.compare',
-  max: 4,
-
-  ids() {
-    if (typeof productService.getCompare === 'function') {
-      return productService.getCompare().map(item => (typeof item === 'object' ? item.id : item));
-    }
-    try {
-      return JSON.parse(localStorage.getItem(this.key)) || [];
-    } catch (error) {
-      return [];
-    }
-  },
-
-  add(id) {
-    if (this.ids().length >= this.max) {
-      showMessage('You can compare up to ' + this.max + ' products');
-      return;
-    }
-    if (typeof productService.addToCompare === 'function') {
-      productService.addToCompare(id);
-    } else {
-      localStorage.setItem(this.key, JSON.stringify(this.ids().concat(id)));
-    }
-  },
-
-  remove(id) {
-    if (typeof productService.removeFromCompare === 'function') {
-      productService.removeFromCompare(id);
-    } else {
-      localStorage.setItem(this.key, JSON.stringify(this.ids().filter(x => x !== id)));
-    }
-  },
-
-  clear() {
-    this.ids().forEach(id => this.remove(id));
-  }
-};
+// The list is kept by product-service.js (max 4, no duplicates).
 
 function refreshCompare() {
-  const ids = compare.ids();
+  const ids = getCompare();
 
   document.querySelectorAll('.compare-btn').forEach(button => {
     const on = ids.includes(button.dataset.id);
@@ -321,7 +281,7 @@ function refreshCompare() {
   });
 
   $('compare-bar').hidden = ids.length === 0;
-  $('compare-count').textContent = 'Compare (' + ids.length + '/' + compare.max + ')';
+  $('compare-count').textContent = 'Compare (' + ids.length + '/' + COMPARE_MAX + ')';
 
   $('compare-items').innerHTML = ids.map(id => {
     const product = allProducts.find(p => p.id === id);
@@ -348,14 +308,19 @@ function clickCart(product) {
   if (addToCart(product, 1)) {
     showCartCount();                // the number in the header
     showMessage('Added to cart');
+  } else if (!catalogHasPrice(product)) {
+    showMessage('The price of this item is not set yet.');
   } else {
     showMessage('This item is out of stock.');
   }
 }
 
 function clickCompare(product) {
-  if (compare.ids().includes(product.id)) compare.remove(product.id);
-  else compare.add(product.id);
+  if (getCompare().includes(product.id)) {
+    removeFromCompare(product.id);
+  } else if (!addToCompare(product.id)) {
+    showMessage('You can compare up to ' + COMPARE_MAX + ' products');
+  }
   refreshCompare();
 }
 
@@ -444,16 +409,16 @@ $('kit-add').addEventListener('click', () => {
 $('compare-items').addEventListener('click', event => {
   const button = event.target.closest('[data-remove]');
   if (!button) return;
-  compare.remove(button.dataset.remove);
+  removeFromCompare(button.dataset.remove);
   refreshCompare();
 });
 
 $('compare-clear').addEventListener('click', () => {
-  compare.clear();
+  clearCompare();
   refreshCompare();
 });
 
-if (typeof productService.onCompareChange === 'function') productService.onCompareChange(refreshCompare);
+onCompareChange(refreshCompare);
 
 /* ---------- Start ---------- */
 const readyCount = faculties.filter(f => f.ready).length;
