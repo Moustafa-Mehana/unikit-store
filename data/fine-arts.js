@@ -2,9 +2,10 @@
 // the photos are in asset/Faculty.product/ (an empty '' = no photo for this product yet)
 const IMG = 'asset/Faculty.product/';
 
+// prices in EGP: estimated values, change them to the real prices when they are known
 const PRICE = {
-  'fa-01': null, 'fa-02': null, 'fa-03': null, 'fa-04': null,
-  'fa-05': null, 'fa-06': null, 'fa-07': null, 'fa-08': null
+  'fa-01': 750, 'fa-02': 380, 'fa-03': 480, 'fa-04': 1650,
+  'fa-05': 160, 'fa-06': 130, 'fa-07': 240, 'fa-08': 340
 };
 
 const PHOTO = {
