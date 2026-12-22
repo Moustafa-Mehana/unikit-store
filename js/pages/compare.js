@@ -114,7 +114,6 @@ function tableHtml(products) {
 
   row('Faculty', products.map((p) => esc(getFacultyName(p))), products.map(getFacultyName));
   row('Department', products.map((p) => esc(p.department || '—')), products.map((p) => p.department || ''));
-  if (products.some((p) => p.year)) row('Year', products.map((p) => (p.year ? `Year ${esc(p.year)}` : '—')), products.map((p) => p.year || ''));
   row('Price', products.map((p, i) => `<strong>${esc(formatPrice(p.price))}</strong>${prices[i] !== null && prices[i] === lowest ? ' <span class="cmp-tag">Lowest</span>' : ''}`), prices);
   row('Rating', ratings.map((r) => (r.count ? `<span class="cmp-stars" aria-hidden="true">${starString(r.average)}</span> ${r.average.toFixed(1)}<span class="cmp-sr"> out of 5</span>` : 'No ratings yet')), ratings.map((r) => r.average));
   row('Reviews', ratings.map((r) => String(r.count)), ratings.map((r) => r.count));

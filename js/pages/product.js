@@ -100,7 +100,6 @@ function renderPage() {
         <div class="pd-badges">
           <span class="pd-badge">${esc(faculty)}</span>
           ${product.department ? `<span class="pd-badge">${esc(product.department)}</span>` : ''}
-          ${product.year ? `<span class="pd-badge pd-badge--yellow">Year ${esc(product.year)}</span>` : ''}
           <span class="pd-badge pd-badge--${stock.level}" id="pd-stock-badge">${esc(stockText(stock))}</span>
         </div>
         <h1 class="pd-title">${esc(product.name)}</h1>
@@ -173,7 +172,7 @@ function usedInHtml() {
   if (!list.length) return '';
   return `<div class="pd-usedin"><span class="pd-usedin__label">Used in:</span>
     ${list.map((c) => `<span class="pd-chip">${esc(c)}</span>`).join('')}</div>
-    <p class="pd-usedin__hint">Listed by your department for ${product.year ? `Year ${esc(product.year)}` : 'your course'}.</p>`;
+    <p class="pd-usedin__hint">Listed by your department for your course.</p>`;
 }
 
 function renderGallery() {
@@ -292,7 +291,7 @@ function renderQuestions() {
       ? `<form class="pd-form" id="pd-question-form" novalidate>
           <h3 class="pd-h3">Ask a question</h3>
           <label class="pd-label" for="question-text">Your question</label>
-          <textarea id="question-text" name="text" rows="3" maxlength="500" placeholder="e.g. Is this on the Year 2 course list?"></textarea>
+          <textarea id="question-text" name="text" rows="3" maxlength="500" placeholder="e.g. Is this on my course list?"></textarea>
           <p class="pd-error" data-error="text" role="alert"></p>
           <button type="submit" class="pd-btn pd-btn--primary">Post question</button>
           <p class="pd-form__msg" data-msg role="status"></p>
@@ -323,10 +322,6 @@ function questionCard(q) {
 
 function relatedProducts() {
   const sameFaculty = allProducts.filter((p) => p.id !== product.id && p.faculty === product.faculty);
-  if (product.year) {
-    const sameYear = sameFaculty.filter((p) => String(p.year) === String(product.year));
-    if (sameYear.length) return { title: `Others in Year ${product.year} also bought`, items: sameYear.slice(0, 4) };
-  }
   const sameDept = sameFaculty.filter((p) => p.department === product.department);
   if (sameDept.length) return { title: `More from ${product.department}`, items: sameDept.slice(0, 4) };
   return null;

@@ -13,30 +13,6 @@
 .catalog-chips button .chip-count { margin-left: 4px; color: #5B6475; font-weight: 500; }
 .catalog-chips button.active .chip-count { color: rgba(255,255,255,.82); }
 
-.year-tabs {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 12px;
-  border: 1px solid #E3E6EC;
-  border-radius: 12px;
-  background: #FFFFFF;
-}
-.year-tabs[hidden] { display: none; }
-.year-tabs button {
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font-size: 13px;
-  font-weight: 600;
-  color: #5B6475;
-  cursor: pointer;
-}
-.year-tabs button:hover { color: #0F1B33; }
-.year-tabs button.active { background: #13284F; color: #FFFFFF; }
-
 /* ---------- Layout: filters | results ---------- */
 .catalog-layout {
   display: grid;
@@ -278,8 +254,6 @@
 
 @media (max-width: 575.98px) {
   .catalog-grid { gap: 8px; }
-  .year-tabs { display: flex; overflow-x: auto; }
-  .year-tabs button { flex: 1 0 auto; }
   .catalog-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .catalog-chips button { flex: 0 0 auto; }
   .sort-box, .sort-box select { width: 100%; }

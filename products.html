@@ -1,9 +1,9 @@
 <!--
   All products page — products.html   (also the search results page:  products.html?q=arduino)
   Owner: Person 4
-  Parts: header · title · year tabs · faculty chips · filters · kit message · results bar · product grid · compare bar · footer
+  Parts: header · title · faculty chips · filters · kit message · results bar · product grid · compare bar · footer
   Its JavaScript: js/pages/products.js (logic: js/shared/catalog-service.js)
-  Link options:  ?q=text   ?f=law   ?dep=Public Law   ?year=2   ?sort=price-asc   ?min=100&max=900
+  Link options:  ?q=text   ?f=law   ?dep=Public Law   ?sort=price-asc   ?min=100&max=900
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -33,15 +33,6 @@
     <div class="catalog-head">
       <h1 class="page-title">All products</h1>
       <p class="note" id="page-note"></p>
-    </div>
-
-    <!-- Year tabs: shown only when the products have a "year" field -->
-    <div class="year-tabs" id="year-tabs" hidden>
-      <button type="button" data-year="" class="active">All years</button>
-      <button type="button" data-year="1">Year 1</button>
-      <button type="button" data-year="2">Year 2</button>
-      <button type="button" data-year="3">Year 3</button>
-      <button type="button" data-year="4">Year 4</button>
     </div>
 
     <!-- Faculty chips (drawn by products.js) -->

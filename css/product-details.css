@@ -44,7 +44,6 @@
   display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
   background: #E9EDF5; color: #13284F;
 }
-.pd-badge--yellow { background: #F2B53A; color: #0F1B33; }
 .pd-badge--in { background: #E3F4EA; color: #157F3D; }
 .pd-badge--low { background: #FFF1D6; color: #8A5A00; }
 .pd-badge--out { background: #FDE8E6; color: #B42318; }

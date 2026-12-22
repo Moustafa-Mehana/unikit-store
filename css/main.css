@@ -911,17 +911,6 @@ h2 {
   color: #FFFFFF;
 }
 
-.fac-years {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-}
-
-.fac-year {
-  border-color: transparent;
-  background: transparent;
-}
-
 .fac-head {
   display: flex;
   justify-content: space-between;
@@ -944,8 +933,5 @@ h2 {
   }
   .fac-collage {
     height: 260px;
-  }
-  .fac-years {
-    margin-left: 0;
   }
 }

@@ -40,31 +40,7 @@ body.page {
   font-size: 13px;
 }
 
-/* ---------- Logo ---------- */
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: -0.03em;
-  color: #FFFFFF;
-  text-decoration: none;
-}
-.logo:hover {
-  color: #FFFFFF;
-}
-.logo-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #F2B53A;
-  color: #0F1B33;
-}
+/* the logo is in css/layout.css */
 
 /* ---------- Forms ---------- */
 .label {

@@ -7,8 +7,8 @@
  * (The header and footer are drawn by js/shared/header-footer.js.)
  *
  * What it does:
- *   1. reads the link   (?q=  ?f=  ?dep=  ?year=  ?sort=  ?min=  ?max=)
- *   2. filters: faculty · department · price · stock · rating · year · search · sort
+ *   1. reads the link   (?q=  ?f=  ?dep=  ?sort=  ?min=  ?max=)
+ *   2. filters: faculty · department · price · stock · rating · search · sort
  *   3. the kit message for the logged-in student
  *   4. product cards + "Show more"
  *   5. heart → wishlist, cart button → cart, Compare → compare bar
@@ -30,7 +30,6 @@ const SORTS = ['recommended', 'price-asc', 'price-desc', 'name', 'rating'];
 
 const state = {
   text: '',
-  year: '',
   faculties: [],
   departments: [],
   minPrice: '',
@@ -43,7 +42,6 @@ const state = {
 
 const faculties = getFaculties();
 const allProducts = getCatalogProducts();
-const hasYears = allProducts.some(p => p.year);
 
 const $ = id => document.getElementById(id);
 
@@ -64,9 +62,6 @@ function readLink() {
     .filter(id => faculties.some(f => f.id === id));
   state.departments = (params.get('dep') || '').split(',').filter(Boolean);
 
-  const year = parseInt(params.get('year'), 10);
-  state.year = hasYears && year >= 1 && year <= 4 ? year : '';
-
   if (SORTS.includes(params.get('sort'))) state.sort = params.get('sort');
   state.minPrice = params.get('min') || '';
   state.maxPrice = params.get('max') || '';
@@ -78,7 +73,6 @@ function writeLink() {
   if (state.text) params.set('q', state.text);
   if (state.faculties.length) params.set('f', state.faculties.join(','));
   if (state.departments.length) params.set('dep', state.departments.join(','));
-  if (state.year) params.set('year', state.year);
   if (state.sort !== 'recommended') params.set('sort', state.sort);
   if (state.minPrice !== '') params.set('min', state.minPrice);
   if (state.maxPrice !== '') params.set('max', state.maxPrice);
@@ -138,10 +132,6 @@ function syncControls() {
     box.checked = state.faculties.includes(box.value);
   });
 
-  $('year-tabs').querySelectorAll('button').forEach(button => {
-    button.classList.toggle('active', button.dataset.year === String(state.year));
-  });
-
   $('in-stock').checked = state.inStockOnly;
   $('sort').value = state.sort;
   document.querySelectorAll('input[name="rating"]').forEach(radio => {
@@ -185,7 +175,6 @@ function getResults() {
     text: state.text,
     faculty: state.faculties,
     department: state.departments,
-    year: state.year,
     minPrice: state.minPrice,
     maxPrice: state.maxPrice,
     inStockOnly: state.inStockOnly,
@@ -255,7 +244,6 @@ function changed() {
 
 function resetFilters() {
   state.text = '';
-  state.year = '';
   state.faculties = [];
   state.departments = [];
   state.minPrice = '';
@@ -363,13 +351,6 @@ $('filter-dep').addEventListener('change', () => {
   changed();
 });
 
-$('year-tabs').addEventListener('click', event => {
-  const button = event.target.closest('button');
-  if (!button) return;
-  state.year = button.dataset.year ? Number(button.dataset.year) : '';
-  changed();
-});
-
 $('min-price').addEventListener('input', () => { state.minPrice = $('min-price').value; changed(); });
 $('max-price').addEventListener('input', () => { state.maxPrice = $('max-price').value; changed(); });
 $('in-stock').addEventListener('change', () => { state.inStockOnly = $('in-stock').checked; changed(); });
@@ -424,7 +405,6 @@ onCompareChange(refreshCompare);
 const readyCount = faculties.filter(f => f.ready).length;
 $('page-note').textContent = allProducts.length + ' products across ' + readyCount +
   ' faculties — filter by faculty, price and rating.';
-$('year-tabs').hidden = !hasYears;
 
 readLink();
 drawFacultyFilters();

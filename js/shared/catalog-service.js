@@ -16,9 +16,8 @@
  *   getKitProducts(profile)             → products of the student's faculty + department
  *   renderCatalogCard(product, options) → product card HTML (until product-card.js is ready)
  *
- * filterProducts({ text, faculty, department, year, minPrice, maxPrice, inStockOnly, minRating })
+ * filterProducts({ text, faculty, department, minPrice, maxPrice, inStockOnly, minRating })
  *   faculty and department can be one value or a list. Every filter that is given must match.
- *   "year" only works when the products have a year field.
  *
  * Import it:   import { getFaculties, filterProducts } from '../shared/catalog-service.js';
  */
@@ -157,7 +156,6 @@ export function filterProducts(criteria) {
   return searchProducts(c.text).filter(p => {
     if (faculties.length && !faculties.includes(p.faculty)) return false;
     if (departments.length && !departments.includes(p.department)) return false;
-    if (c.year && Number(p.year) !== Number(c.year)) return false;
     if (catalogHasNumber(c.minPrice) || catalogHasNumber(c.maxPrice)) {
       if (!catalogHasPrice(p)) return false;      // no price → can not be inside a price range
     }
@@ -200,8 +198,7 @@ export function getKitProducts(profile) {
   if (!profile || !profile.faculty) return [];
   return getCatalogProducts().filter(p =>
     p.faculty === profile.faculty &&
-    (!profile.department || p.department === profile.department) &&
-    (!profile.year || !p.year || p.year === profile.year));
+    (!profile.department || p.department === profile.department));
 }
 
 /* ---------- Card (used until product-card.js is ready) ---------- */
