@@ -1,0 +1,150 @@
+/*
+ * Kit budget styles — budget.html
+ * Loaded after faculty-page.css, so it reuses: .page-title, .note, .box-title, .button, .input, .crumbs, .popup-msg
+ * Colors and sizes are written by hand: every value is copied from css/rules.css (no var(), the lint stops it).
+ */
+
+.budget-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+  margin: 24px 0 64px;
+}
+
+.budget-picker,
+.budget-summary {
+  padding: 20px;
+  border: 1px solid #E3E6EC;
+  border-radius: 16px;
+  background: #FFFFFF;
+}
+
+.budget-summary { position: sticky; top: 16px; }
+
+.budget-picker .box-title,
+.budget-summary .box-title { margin: 0 0 16px; font-size: 17px; }
+
+/* ---------- Filters ---------- */
+.budget-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.budget-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 160px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5B6475;
+}
+
+/* ---------- Product list ---------- */
+.budget-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budget-list li { border: 1px solid #E3E6EC; border-radius: 12px; }
+.budget-list li.is-picked { border-color: #13284F; background: #E9EDF5; }
+
+.budget-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.budget-list input { flex: 0 0 auto; accent-color: #13284F; }
+.budget-list input:disabled + img { opacity: .5; }
+.budget-list label:has(input:disabled) { cursor: not-allowed; }
+
+.budget-list img {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #F5F6F8;
+  object-fit: contain;
+}
+
+.budget-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.budget-name small { display: block; font-size: 12px; font-weight: 400; color: #5B6475; }
+.budget-price { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: #13284F; }
+
+.budget-empty { margin: 16px 0 0; font-size: 14px; color: #5B6475; }
+
+/* ---------- Summary ---------- */
+.budget-field { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #5B6475; }
+
+.budget-bar {
+  height: 12px;
+  margin: 16px 0;
+  border-radius: 99px;
+  background: #E9EDF5;
+  overflow: hidden;
+}
+.budget-bar span { display: block; width: 0; height: 100%; border-radius: 99px; background: #13284F; }
+.budget-bar.is-over span { background: #B42318; }
+
+.budget-numbers { display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; }
+.budget-numbers div { display: flex; justify-content: space-between; font-size: 14px; }
+.budget-numbers dt { font-weight: 400; color: #5B6475; }
+.budget-numbers dd { margin: 0; font-weight: 700; }
+
+.budget-message {
+  margin: 0 0 20px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #F5F6F8;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.budget-message.is-ok { background: #E5F5EA; color: #157F3D; }
+.budget-message.is-over { background: #FDECEC; color: #B42318; }
+
+.budget-sub { margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+
+.budget-chosen { display: flex; flex-direction: column; gap: 6px; margin: 0 0 20px; padding: 0; list-style: none; }
+.budget-chosen li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.budget-chosen li span { flex: 1; min-width: 0; }
+.budget-chosen .budget-none { color: #5B6475; }
+
+.budget-remove {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #E3E6EC;
+  border-radius: 50%;
+  background: #FFFFFF;
+  font-size: 16px;
+  line-height: 1;
+  color: #5B6475;
+  cursor: pointer;
+}
+.budget-remove:hover { border-color: #B42318; color: #B42318; }
+
+.budget-actions { display: flex; flex-direction: column; gap: 8px; }
+.budget-actions .button { width: 100%; justify-content: center; }
+
+/* ---------- Tablet and mobile ---------- */
+@media (max-width: 991.98px) {
+  .budget-layout { grid-template-columns: minmax(0, 1fr); }
+  .budget-summary { position: static; }
+}
+
+@media (max-width: 575.98px) {
+  .budget-picker,
+  .budget-summary { padding: 16px; }
+  .budget-list label { gap: 8px; padding: 8px; }
+  .budget-list img { width: 40px; height: 40px; }
+}

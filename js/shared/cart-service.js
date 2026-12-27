@@ -27,11 +27,22 @@ import { currentUser } from './account-service.js';
 
 /* ---------- Cart ---------- */
 export function getCart() {
-  return JSON.parse(localStorage.getItem('unikit-cart')) || [];
+  let items;
+  try {
+    items = JSON.parse(localStorage.getItem('unikit-cart'));
+  } catch (error) {
+    items = null;                       // damaged data in the browser → an empty cart
+  }
+  if (!Array.isArray(items)) return [];
+
+  // a line without a real price or quantity is dropped (it could look free)
+  return items.filter(item => item && typeof item.price === 'number' && item.qty >= 1);
 }
 
 function saveCart(items) {
   localStorage.setItem('unikit-cart', JSON.stringify(items));
+  // an empty cart has no discount (it is applied again with the code)
+  if (items.length === 0) localStorage.removeItem('unikit-discount');
 }
 
 export function addToCart(product, qty = 1) {
@@ -41,8 +52,10 @@ export function addToCart(product, qty = 1) {
   const items = getCart();
   const found = items.find(item => item.id === product.id);
 
+  // never more than the store has
   if (found) {
-    found.qty = found.qty + qty;
+    if (found.qty >= product.stock) return false;
+    found.qty = Math.min(found.qty + qty, product.stock);
   } else {
     items.push({
       id: product.id,
@@ -52,7 +65,7 @@ export function addToCart(product, qty = 1) {
       faculty: product.faculty,
       department: product.department,
       stock: product.stock,
-      qty: qty
+      qty: Math.min(qty, product.stock)
     });
   }
 
@@ -66,7 +79,9 @@ export function updateQty(id, qty) {
     return;
   }
   const items = getCart();
-  items.find(item => item.id === id).qty = qty;
+  const item = items.find(line => line.id === id);
+  if (!item) return;
+  item.qty = Math.min(Math.floor(qty), item.stock);   // not more than the store has
   saveCart(items);
 }
 
@@ -95,6 +110,7 @@ export function getCartTotal() {
 // one code: STUDENT10 = 10% off
 export function applyDiscount(code) {
   if (code.trim().toUpperCase() !== 'STUDENT10') return 'This code is not valid.';
+  if (localStorage.getItem('unikit-discount') === 'yes') return 'This code is already applied.';   // it is not added twice
   localStorage.setItem('unikit-discount', 'yes');
   return '';
 }
@@ -111,7 +127,11 @@ export function deliveryFee(method) {
 
 /* ---------- Orders ---------- */
 function getAllOrders() {
-  return JSON.parse(localStorage.getItem('unikit-orders')) || [];
+  try {
+    return JSON.parse(localStorage.getItem('unikit-orders')) || [];
+  } catch (error) {
+    return [];
+  }
 }
 
 function saveAllOrders(orders) {

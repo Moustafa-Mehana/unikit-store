@@ -1,0 +1,92 @@
+<!--
+  Kit budget — budget.html
+  The student picks the products of the kit, sets a budget, and sees the total, how much is used and how much is left.
+  Parts: header · title · picker (faculty, department, product list) · summary (budget, bar, selected products) · footer
+  Its JavaScript: js/pages/budget.js (the products come from js/shared/catalog-service.js)
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kit budget — UniKit</title>
+  <link rel="stylesheet" href="css/bootstrap.css">
+  <link rel="stylesheet" href="css/rules.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/account.css">
+  <link rel="stylesheet" href="css/faculty-page.css">
+  <link rel="stylesheet" href="css/budget.css">
+</head>
+<body class="page">
+
+  <!-- header-footer.js draws the header here -->
+  <div id="site-header"></div>
+
+  <main class="container-page">
+
+    <div class="crumbs">
+      <a href="index.html">Home</a> / <span>Kit budget</span>
+    </div>
+
+    <h1 class="page-title">Kit budget</h1>
+    <p class="note">Pick the products you need, set your budget, and see how much is left before you buy.</p>
+
+    <div class="budget-layout">
+
+      <!-- ============ Pick the products ============ -->
+      <section class="budget-picker" aria-labelledby="picker-title">
+        <h2 class="box-title" id="picker-title">1. Pick your products</h2>
+
+        <div class="budget-filters">
+          <label>Faculty
+            <select id="b-faculty" class="input"></select>
+          </label>
+          <label>Department
+            <select id="b-department" class="input"></select>
+          </label>
+          <button type="button" class="button" id="b-my-kit">Select my kit</button>
+        </div>
+
+        <p class="note" id="b-my-kit-note" hidden></p>
+        <ul class="budget-list" id="b-list"></ul>
+        <p class="budget-empty" id="b-empty" hidden>No products here yet.</p>
+      </section>
+
+      <!-- ============ Budget and total ============ -->
+      <aside class="budget-summary" aria-labelledby="summary-title">
+        <h2 class="box-title" id="summary-title">2. Your budget</h2>
+
+        <label class="budget-field" for="b-budget">Maximum budget (EGP)</label>
+        <input type="number" class="input" id="b-budget" min="0" step="50" inputmode="numeric" placeholder="For example 3000">
+
+        <div class="budget-bar" id="b-bar" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="b-bar-fill"></span>
+        </div>
+
+        <dl class="budget-numbers">
+          <div><dt>Estimated total</dt><dd id="b-total">EGP 0</dd></div>
+          <div><dt>Budget used</dt><dd id="b-used">—</dd></div>
+          <div><dt id="b-left-label">Remaining</dt><dd id="b-left">—</dd></div>
+        </dl>
+
+        <p class="budget-message" id="b-message" role="status" aria-live="polite"></p>
+
+        <h3 class="budget-sub">Selected products (<span id="b-count">0</span>)</h3>
+        <ul class="budget-chosen" id="b-chosen"></ul>
+
+        <div class="budget-actions">
+          <button type="button" class="button dark" id="b-add-cart">Add selected to cart</button>
+          <button type="button" class="button" id="b-clear">Clear selection</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- header-footer.js draws the footer here -->
+  <div id="site-footer"></div>
+
+  <div class="popup-msg" id="popup-msg" hidden></div>
+
+  <script type="module" src="js/pages/budget.js"></script>
+</body>
+</html>

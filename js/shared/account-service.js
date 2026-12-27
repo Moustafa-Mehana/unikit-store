@@ -73,7 +73,11 @@ export function getFaculty(id) {
 // who is in now:   "unikit-current" →  "omar@eru.edu.eg"
 
 function getUsers() {
-  return JSON.parse(localStorage.getItem('unikit-users')) || {};
+  try {
+    return JSON.parse(localStorage.getItem('unikit-users')) || {};
+  } catch (error) {
+    return {};
+  }
 }
 
 function saveUsers(users) {

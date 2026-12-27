@@ -81,6 +81,7 @@ function render() {
     </header>
     ${notices.map((n) => `<p class="cmp-notice" role="status">${esc(n)}</p>`).join('')}
     ${feedback ? `<p class="cmp-notice cmp-notice--${feedback.type}" role="status">${feedback.html || esc(feedback.text)}</p>` : ''}
+    ${products.length > 1 ? summaryHtml(products) : ''}
     ${products.length ? tableHtml(products) : emptyHtml()}`;
 }
 
@@ -100,13 +101,34 @@ function emptyHtml() {
 function image(p) { return (p.photo && p.photo.trim()) || PLACEHOLDER_IMAGE; }
 function hasPrice(p) { return typeof p.price === 'number' && Number.isFinite(p.price); }
 
+// The cheapest price and the best average rating. Each one is null when it can not be told
+// apart (fewer than 2 products have the value, or all the values are the same).
+function winners(products) {
+  const prices = products.map((p) => (hasPrice(p) ? p.price : null));
+  const averages = products.map((p) => { const r = getRating(p.id, p); return r.count ? r.average : null; });
+  const pick = (values, best) => {
+    const numbers = values.filter((v) => v !== null);
+    if (numbers.length < 2 || Math.min(...numbers) === Math.max(...numbers)) return null;
+    return best(...numbers);
+  };
+  return { prices, averages, lowest: pick(prices, Math.min), top: pick(averages, Math.max) };
+}
+
+// one line above the table: who is the cheapest and who is the best rated
+function summaryHtml(products) {
+  const w = winners(products);
+  const names = (values, target) => products.filter((p, i) => values[i] === target).map((p) => esc(p.name)).join(' and ');
+  const parts = [];
+  if (w.lowest !== null) parts.push(`Lowest price: <strong>${names(w.prices, w.lowest)}</strong> (${esc(formatPrice(w.lowest))})`);
+  if (w.top !== null) parts.push(`Top rated: <strong>${names(w.averages, w.top)}</strong> (${w.top.toFixed(1)} out of 5)`);
+  return parts.length ? `<p class="cmp-summary">${parts.join(' · ')}</p>` : '';
+}
+
 function tableHtml(products) {
   const ratings = products.map((p) => getRating(p.id, p));
   const stocks = products.map((p) => getStockStatus(p.stock));
 
-  const prices = products.map((p) => (hasPrice(p) ? p.price : null));
-  const numeric = prices.filter((x) => x !== null);
-  const lowest = numeric.length > 1 && Math.min(...numeric) !== Math.max(...numeric) ? Math.min(...numeric) : null;
+  const { prices, lowest, top } = winners(products);
 
   // Every row: label + one cell (html) per product + raw values used to detect differences.
   const rows = [];
@@ -115,7 +137,7 @@ function tableHtml(products) {
   row('Faculty', products.map((p) => esc(getFacultyName(p))), products.map(getFacultyName));
   row('Department', products.map((p) => esc(p.department || '—')), products.map((p) => p.department || ''));
   row('Price', products.map((p, i) => `<strong>${esc(formatPrice(p.price))}</strong>${prices[i] !== null && prices[i] === lowest ? ' <span class="cmp-tag">Lowest</span>' : ''}`), prices);
-  row('Rating', ratings.map((r) => (r.count ? `<span class="cmp-stars" aria-hidden="true">${starString(r.average)}</span> ${r.average.toFixed(1)}<span class="cmp-sr"> out of 5</span>` : 'No ratings yet')), ratings.map((r) => r.average));
+  row('Rating', ratings.map((r) => (r.count ? `<span class="cmp-stars" aria-hidden="true">${starString(r.average)}</span> ${r.average.toFixed(1)}<span class="cmp-sr"> out of 5</span>${r.average === top ? ' <span class="cmp-tag">Top rated</span>' : ''}` : 'No ratings yet')), ratings.map((r) => r.average));
   row('Reviews', ratings.map((r) => String(r.count)), ratings.map((r) => r.count));
   row('Stock', stocks.map((s, i) => `<span class="cmp-stock cmp-stock--${s.level}">${esc(s.level === 'low' ? `Low stock (${s.available} left)` : s.label)}</span>`), stocks.map((s) => s.level));
   row('Description', products.map((p) => esc(p.description || '—')), products.map((p) => p.description || ''));
